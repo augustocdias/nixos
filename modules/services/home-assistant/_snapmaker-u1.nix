@@ -7,13 +7,13 @@ buildHomeAssistantComponent {
   owner = "kbaker827";
   domain = "snapmaker_u1";
   # Upstream never tags; the prefix is manifest.json's version.
-  version = "0-unstable-2026-11-10";
+  version = "1.17.0-unstable-2026-11-19";
 
   src = fetchFromGitHub {
     owner = "kbaker827";
     repo = "ha-snapmaker-u1";
-    rev = "a876f85db09bf67462dba63628710b3399444767";
-    hash = "sha256-wKyVekux5elstAEbZUMxs5rJuCqgzPKSh30yIs4B0Ww=";
+    rev = "3366650c08a34890a7699b255041c3bd76f12d44";
+    hash = "sha256-It5qSw9PoxM0ksOHfy038ZNLRDIYnuuv1Hrln1ycITI=";
   };
 
   dependencies = [

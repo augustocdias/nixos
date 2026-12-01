@@ -10,7 +10,6 @@
   pkgs,
   lib,
   options,
-  osConfig ? {},
   host,
   ...
 }: let
@@ -21,12 +20,26 @@
   hostModels = models.${hostKey};
   hostCfg =
     (import ./_hosts.nix {
-      inherit inputs lib pkgs osConfig;
-      inherit (config.home) homeDirectory;
+      inherit inputs lib pkgs;
     }).${
       hostKey
     };
   bubblewrap = hostCfg.terminal == "bubblewrap";
+  homeAssistant = hostCfg.homeAssistant or null;
+  # Home Assistant's own OAuth authorizes both MCPs; Hermes registers through its client metadata document.
+  haMcp = url: {
+    inherit url;
+    auth = "oauth";
+    trust = "full";
+  };
+  coder = hostCfg.coder or null;
+  coderProfiles = lib.optionals (coder != null) coder.profiles;
+  # The security scanner reads the checkout on this host; a Coder workspace's checkout lives on the M4.
+  hermesSecurity = name: hasPlugin "hermes-security" && name == "reviewer" && !(lib.elem name coderProfiles);
+  executionSoulOf = name:
+    if lib.elem name coderProfiles
+    then coder.executionSoul
+    else hostCfg.executionSoul;
   auxiliaryModel = model: (builtins.removeAttrs model ["default"]) // {model = model.default;};
   utilityModel = auxiliaryModel hostModels.default // {reasoning_effort = "low";};
   desktopSettings = pkgs.writeText "hermes-desktop-settings.json" (builtins.toJSON (import ./_desktop-settings.nix));
@@ -174,7 +187,8 @@
   '';
   agentPublicKeyFile = pkgs.writeText "agent-ssh-key.pub" "${agentPublicKey}\n";
   # From `gh api meta`; pinned so a sandbox never trusts a key on first use.
-  githubKnownHosts = pkgs.writeText "github-known-hosts" ''
+  githubKnownHosts = pkgs.writeText "github-known-hosts" githubKnownHostsText;
+  githubKnownHostsText = ''
     github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
     github.com ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEmKSENjQEezOmxkZMy7opKgwFB9nkt5YRrYMjNuG5N87uRgg6CLrbo5wAdT/y6v0mKV0U2w0WZ2YB/++Tpockg=
     github.com ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCj7ndNxQowgcQnjshcLrqPEiiphnt+VTTvDP6mHBL9j1aNUkY4Ue1gvwnGLVlOhGeYrnZaMgRK6+PKCUXaDbC7qtbW8gIkhL7aGCsOr/C56SJMy/BCZfxd1nWzAOxSDPgVsmerOBYfNqltV9/hWCqBywINIR+5dIg6JTJ72pcEpEjcYgXkE2YEFXV1JHnsKgbLWNlhScqb2UmyRkQyytRLtL+38TGxkxCflmO+5Z8CSSNY7GidjMIZ7Q4zMjA2n1nGrlTDkzwDCsw+wqFPGQA179cnfGWOWRVruj16z6XyvxvjJwbz0wQZ75XK5tKSb7FNyeIEs4TT4jk+S4dhPeAUC5y+bDYirYgM4GC7uEnztnZyaVWQ7B381AK4Qdrwt51ZqExKbQpTUNn+EjqoTwvqNj4kqx5QUCI0ThS/YkOxJCXmPUWZbhjpCg56i+2aB6CmK2JGhn57K5mj0MNdBXA4/WnwH6XoPWJzK5Nyu2zB3nAZp+S5hpQs+p1vN1/wsjk=
@@ -202,15 +216,41 @@
       "-o IdentityAgent=${gitAgentSocket} -i ${agentPublicKeyFile} -o UserKnownHostsFile=${githubKnownHosts}"
     ];
   });
-  plugin = pkgs.runCommand "hermes-workflow" {} ''
+  plugin = pkgs.runCommand "hermes-workflow" {} (''
+      mkdir -p $out
+      cp ${./plugin}/*.py $out/
+      cp ${./plugin/plugin.yaml} $out/plugin.yaml
+      cp ${pkgs.writeText "settings.json" (builtins.toJSON {
+        inherit port dev roles;
+        extra_repos = ["${homeDirectory}/nixos"];
+        google_token = "${root}/profiles/assistant/google_token.json";
+      })} $out/settings.json
+    ''
+    + lib.optionalString (coder != null) ''
+      chmod u+w $out/__init__.py
+      cat ${./_coder-workflow.py} >> $out/__init__.py
+    '');
+  coderPlugin = pkgs.runCommand "hermes-coder" {} ''
     mkdir -p $out
-    cp ${./plugin}/*.py $out/
-    cp ${./plugin/plugin.yaml} $out/plugin.yaml
+    cp ${./coder}/*.py ${./coder}/plugin.yaml $out/
     cp ${pkgs.writeText "settings.json" (builtins.toJSON {
-      inherit port dev roles;
-      extra_repos = ["${homeDirectory}/nixos"];
-      google_token = "${root}/profiles/assistant/google_token.json";
+      template = "nix";
+      profiles = coderProfiles;
+      user = config.home.username;
+      agent_socket = gitAgentSocket;
+      git = {
+        inherit (config.programs.git.settings.user) name email;
+        signing_key = agentPublicKey;
+      };
+      github_known_hosts = githubKnownHostsText;
     })} $out/settings.json
+  '';
+  # The token stays in the sops file; it reaches coder only through the environment of each call.
+  coderCli = pkgs.writeShellScriptBin "coder" ''
+    export CODER_URL=${coder.url}
+    CODER_SESSION_TOKEN="$(${pkgs.coreutils}/bin/cat ${config.sops.secrets.coder_token.path})"
+    export CODER_SESSION_TOKEN
+    exec ${lib.getExe pkgs.coder} "$@"
   '';
   # Hermes souls skip the harness context, which names Claude/omp mechanics. Every soul ends with
   # Caveman, as both harnesses do. Ponytail's change discipline applies to coding profiles: the
@@ -231,7 +271,8 @@
       )
       + lib.optionalString (lib.elem name (roles ++ ["coordinator"])) (builtins.readFile ./souls/_role.md)
       + lib.optionalString (lib.elem name (roles ++ ["coordinator"])) (builtins.readFile ./souls/_skills.md)
-      + lib.optionalString (lib.elem name (roles ++ ["coordinator"] ++ people)) (builtins.readFile hostCfg.executionSoul)
+      + lib.optionalString (lib.elem name (roles ++ ["coordinator"] ++ people)) (builtins.readFile (executionSoulOf name))
+      + lib.optionalString (coder != null && name == "coordinator") (builtins.readFile ./souls/_coder-coordinator.md)
       + lib.optionalString (writersOf ? ${name}) (builtins.replaceStrings ["@handover@"] [(handover writersOf.${name})] (wikis.soul ./souls/_wiki.md writersOf.${name}))
       + builtins.readFile ./souls/_formatting.md
       + "\n# Evidence\n\n"
@@ -367,8 +408,15 @@
   personal = ["browser" "clarify" "cronjob" "delegation" "terminal" "web" "kanban" "todo" "skills" "session_search" "a2a" "office-3d" "memory"];
   # The librarian of a tree this host curates, as a route for the profiles that hand ingest to it.
   wikiRoutes = builtins.attrNames librarians;
-  # Augusto's tree is the only one on the laptop, so its single sync unit serves it.
-  augustoWiki = withPath wikis.trees.augusto;
+  # Augusto's tree keeps the unit name wiki-sync that the laptop already runs.
+  syncUnits = lib.optionalAttrs isLinux (lib.listToAttrs (map (wiki:
+    lib.nameValuePair (
+      if wiki.tree == "augusto"
+      then "wiki-sync"
+      else "wiki-sync-${wiki.tree}"
+    )
+    wiki)
+  hostWikis));
   profileConfig = {
     name,
     toolsets,
@@ -376,8 +424,7 @@
     security ? false,
     routes ? [],
   }: let
-    # Home Assistant is a host plugin; on that host the people and the coordinator get its tools.
-    allowed = toolsets ++ lib.optional (lib.elem name hostCfg.homeassistant) "homeassistant";
+    allowed = toolsets;
   in {
     model = hostModels.${name};
     fallback_providers = fallbacks.${hostKey}.${name};
@@ -401,7 +448,10 @@
       deny = ["*nixos-rebuild*" "*darwin-rebuild*"];
     };
     terminal = {
-      backend = hostCfg.terminal;
+      backend =
+        if lib.elem name coderProfiles
+        then "coder"
+        else hostCfg.terminal;
       degraded_mode = "fail";
       # Every session starts here, kanban workers included: a card's workspace does not move the
       # bubblewrap cwd. Workers reach their checkout through the ~/dev bind below.
@@ -440,7 +490,7 @@
         ++ lib.optional bubblewrap "bubblewrap"
         ++ lib.optional security "hermes-security"
         ++ lib.optional rea "rea"
-        ++ lib.optional (lib.elem "homeassistant" allowed) "homeassistant";
+        ++ lib.optional (coder != null) "coder";
       entries = lib.optionalAttrs bubblewrap {
         bubblewrap.settings = {
           profile = "network";
@@ -505,6 +555,9 @@
     mcp_servers =
       {
         host.enabled = false;
+      }
+      // lib.optionalAttrs (homeAssistant != null && lib.elem name hostCfg.homeassistant) {
+        home-assistant = haMcp homeAssistant.assist;
       }
       // lib.optionalAttrs (hasPlugin "rea") {
         rea = {
@@ -645,11 +698,11 @@
             work
             ++ lib.optionals (name == "qa") ["browser" "vision"]
             ++ lib.optional (name == "research") "memory"
-            ++ lib.optional (hasPlugin "hermes-security" && name == "reviewer") "security"
+            ++ lib.optional (hermesSecurity name) "security"
             # Every role may spawn plain subagents; only the reviewer routes to other profiles, whose credentials a route lends.
             ++ ["delegation"];
           rea = hasPlugin "rea" && name == "research";
-          security = hasPlugin "hermes-security" && name == "reviewer";
+          security = hermesSecurity name;
           routes = lib.optionals (name == "reviewer") roles;
         }) {
           skills.disabled = disabledSkills ++ lib.optionals (name != "research") (workerDisabledSkills ++ lib.optional (name != "qa") "dogfood");
@@ -725,6 +778,21 @@
       secrets.AGENT_GIT_CONFIG = "${agentGitConfigRef}";
       plugin = true;
     })
+    // lib.optionalAttrs (homeAssistant != null) {
+      home-automator = {
+        description = "Administers Home Assistant: automations, scripts, scenes, helpers, dashboards and entities.";
+        config =
+          lib.recursiveUpdate (profileConfig {
+            name = "home-automator";
+            toolsets = base ++ ["clarify" "todo"];
+          }) {
+            mcp_servers.home-assistant = haMcp homeAssistant.admin;
+          };
+        soul = soul "home-automator";
+        plugin = true;
+        secrets.HA_WEBHOOK_ID = config.sops.secrets.ha_webhook_id.path;
+      };
+    }
     // lib.genAttrs persons (name: {
       description = "${name}'s personal assistant.";
       config = profileConfig {
@@ -736,24 +804,15 @@
       soul = soul name;
       plugin = true;
     });
-  inherit (hostCfg) apiServer;
   # Profile environment Nix owns; bootstrap also drops every API_SERVER_* key it does not set here.
   envOf = name:
-    lib.optionalAttrs ((hostModels.${name}.base_url or "") == "http://127.0.0.1:11434/v1") {OPENAI_API_KEY = "ollama";}
-    // lib.optionalAttrs (lib.elem name hostCfg.homeassistant) {HASS_URL = "http://home.local:8123";}
+    lib.optionalAttrs (lib.hasSuffix ":11434/v1" (hostModels.${name}.base_url or "")) {OPENAI_API_KEY = "ollama";}
     # The gateway loads the root .env into its own process, which serves every profile, so the
     # root's wiki paths come only from its hwiki.json.
     // lib.optionalAttrs (wikiOf ? ${name} && name != "default") {
       OBSIDIAN_VAULT_PATH = wikiOf.${name}.path;
       WIKI_PATH = lib.removeSuffix "/" "${wikiOf.${name}.path}/${wikis.sub wikiOf.${name} ""}";
-    }
-    // lib.optionalAttrs (apiServer != null && apiServer.keys ? ${name}) {API_SERVER_MODEL_NAME = "hermes-agent";}
-    // lib.optionalAttrs (apiServer != null && name == "default") {
-      API_SERVER_ENABLED = "true";
-      API_SERVER_HOST = "127.0.0.1";
-      API_SERVER_PORT = apiServer.port;
     };
-  apiKeyOf = name: lib.optionalAttrs (apiServer != null && apiServer.keys ? ${name}) {API_SERVER_KEY = apiServer.keys.${name};};
   manifest = pkgs.writeText "hermes-profiles.json" (builtins.toJSON {
     plugin = "${root}/nix/plugins/hermes-workflow";
     inherit (hostCfg) provider;
@@ -769,7 +828,7 @@
         # Skills are Nix-managed; only the coordinator and default edit them, so skill_manage leaves the others' prompts.
         defer = lib.optional (name != "coordinator") "skill_manage";
         env = envOf name;
-        secrets = managed.secrets or {} // apiKeyOf name;
+        secrets = managed.secrets or {};
       }
       // hwikiOf name)
     profiles;
@@ -779,7 +838,7 @@
           lib.recursiveUpdate (profileConfig {
             name = "default";
             toolsets = personal;
-            routes = roles ++ lib.filter (route: route == "librarian") wikiRoutes;
+            routes = roles ++ lib.filter (route: route == "librarian") wikiRoutes ++ lib.optional (homeAssistant != null) "home-automator";
           }) {
             gateway.multiplex_profiles = true;
             kanban = {
@@ -797,7 +856,7 @@
         soul = soul "default";
         plugin = true;
         env = envOf "default";
-        secrets = apiKeyOf "default";
+        secrets = {};
       }
       // hwikiOf "default";
   });
@@ -828,6 +887,7 @@ in
           hermes
         ]
         ++ lib.optionals isLinux (lib.optional bubblewrap pkgs.bubblewrap ++ [pkgs.util-linux pkgs.nodejs])
+        ++ lib.optional (coder != null) coderCli
         ++ lib.optionals hostCfg.desktop [
           # Upstream's desktop runs its own 0.0.0 build, whose plugin version gate skips bubblewrap: no terminal backend, no file tools.
           # The profile path, not the store path: Desktop outlives switches and respawns the gateway, and a
@@ -850,7 +910,8 @@ in
             (lib.nameValuePair "${home}/plugins/kanban-transcripts" {source = kanbanTranscripts;})
             # Upstream's adapter, version-matched to the binary; see the deny twins in profileConfig.
             (lib.nameValuePair "${home}/plugins/rtk-rewrite" {source = "${pkgs.rtk.src}/hooks/hermes/rtk-rewrite";})
-          ])
+          ]
+          ++ lib.optional (coder != null) (lib.nameValuePair "${home}/plugins/coder" {source = coderPlugin;}))
         ([".hermes"] ++ map (name: ".hermes/profiles/${name}") (builtins.attrNames profiles)))
         // lib.listToAttrs (map (name: lib.nameValuePair "${homeOf name}/plugins/hwiki" {source = inputs.hermes-plugin-hwiki;}) wikiProfiles)
         // lib.mapAttrs' (name: image: lib.nameValuePair "${homeOf name}/assets/avatar.png" {source = ./assets/${image};}) ({
@@ -885,52 +946,54 @@ in
           'import json, sys; from pathlib import Path; from hermes_cli.ui_preferences import write_preferences; write_preferences(json.loads(Path(sys.argv[1]).read_text()), path=Path(sys.argv[2]))' \
           ${desktopSettings} ${lib.escapeShellArg "${root}/ui-preferences.json"}
       '';
-      systemd.user.services = lib.optionalAttrs isLinux {
-        # Hermes clients look for exactly this unit name and start it instead of spawning their own gateway.
-        hermes-gateway = {
-          Unit = {
-            Description = "Hermes Agent gateway";
-            X-RestartIfChanged = false;
-            Wants = ["hermes-git-agent.service"];
-            After = ["hermes-git-agent.service"];
+      systemd.user.services =
+        lib.optionalAttrs isLinux {
+          # Hermes clients look for exactly this unit name and start it instead of spawning their own gateway.
+          hermes-gateway = {
+            Unit = {
+              Description = "Hermes Agent gateway";
+              X-RestartIfChanged = false;
+              Wants = ["hermes-git-agent.service"];
+              After = ["hermes-git-agent.service"];
+            };
+            Service = {
+              Environment = ["HERMES_HOME=${root}" "PATH=${profileDirectory}/bin:/run/current-system/sw/bin"];
+              WorkingDirectory = dev;
+              ExecStart = "${lib.getExe hermes} -p default gateway run";
+              Restart = "on-failure";
+              RestartSec = 10;
+            };
+            Install.WantedBy = ["default.target"];
           };
-          Service = {
-            Environment = ["HERMES_HOME=${root}" "PATH=${profileDirectory}/bin:/run/current-system/sw/bin"];
-            WorkingDirectory = dev;
-            ExecStart = "${lib.getExe hermes} -p default gateway run";
-            Restart = "on-failure";
-            RestartSec = 10;
+          hermes-git-agent = {
+            Unit.Description = "SSH agent holding only the Hermes agent key";
+            Service = {
+              ExecStart = "${gitAgent}";
+              Restart = "on-failure";
+              RestartSec = 5;
+            };
+            Install.WantedBy = ["default.target"];
           };
-          Install.WantedBy = ["default.target"];
-        };
-        hermes-git-agent = {
-          Unit.Description = "SSH agent holding only the Hermes agent key";
-          Service = {
-            ExecStart = "${gitAgent}";
-            Restart = "on-failure";
-            RestartSec = 5;
-          };
-          Install.WantedBy = ["default.target"];
-        };
-        wiki-sync = {
-          Unit.Description = "Audit, commit and sync the wiki vault";
-          Service = {
-            Type = "oneshot";
-            Environment = lib.mapAttrsToList (name: value: "${name}=${value}") (syncEnv augustoWiki);
-            ExecStart = "${lib.getExe vaultSync} ${augustoWiki.path} ${augustoWiki.tree} ${augustoWiki.dir}";
-          };
-        };
-      };
-      systemd.user.timers = lib.optionalAttrs isLinux {
-        wiki-sync = {
+        }
+        // lib.mapAttrs' (unit: wiki:
+          lib.nameValuePair unit {
+            Unit.Description = "Audit, commit and sync the wiki vault";
+            Service = {
+              Type = "oneshot";
+              Environment = lib.mapAttrsToList (name: value: "${name}=${value}") (syncEnv wiki);
+              ExecStart = "${lib.getExe vaultSync} ${wiki.path} ${wiki.tree} ${wiki.dir}";
+            };
+          })
+        syncUnits;
+      systemd.user.timers = lib.optionalAttrs isLinux (lib.mapAttrs (_: _: {
           Unit.Description = "Sync the wiki vault every 15 minutes";
           Timer = {
             OnCalendar = "*:0/15";
             Persistent = true;
           };
           Install.WantedBy = ["timers.target"];
-        };
-      };
+        })
+        syncUnits);
       launchd.agents = lib.optionalAttrs (!isLinux) (lib.listToAttrs (map (wiki:
           lib.nameValuePair "wiki-sync-${wiki.tree}" {
             enable = true;
@@ -972,6 +1035,24 @@ in
         };
       };
     }
+    (lib.mkIf (coder != null) {
+      systemd.user.services.coder-prune = {
+        Unit.Description = "Delete idle Coder workspaces unused for 14 days that hold no unsaved work";
+        Service = {
+          Type = "oneshot";
+          Environment = ["HERMES_HOME=${root}" "PATH=${lib.makeBinPath [coderCli pkgs.coreutils hermes]}"];
+          ExecStart = "${package.hermesVenv}/bin/python ${coderPlugin}/coder.py prune";
+        };
+      };
+      systemd.user.timers.coder-prune = {
+        Unit.Description = "Prune idle Coder workspaces daily";
+        Timer = {
+          OnCalendar = "daily";
+          Persistent = true;
+        };
+        Install.WantedBy = ["timers.target"];
+      };
+    })
     (lib.optionalAttrs (options ? herdr) {
       herdr.programs.hermes = {
         name = "Hermes";

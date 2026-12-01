@@ -12,12 +12,8 @@
     ollama = (pkgs.callPackage ./_package.nix {}).package;
     ollamaHome = "/var/lib/ollama";
     ollamaPort = 11434;
-    hermesModels =
-      builtins.attrValues (import ../hermes-agent/_models.nix).macmini
-      ++ lib.concatLists (builtins.attrValues (import ../hermes-agent/_fallbacks.nix).macmini);
-    ollamaModels = lib.unique (map (model: model.default or model.model) (builtins.filter
-      (model: model.provider == "custom" && (model.base_url or "") == "http://127.0.0.1:11434/v1")
-      hermesModels));
+    # Open WebUI chats with these, and mac-hermes's Livia profiles use them over the LAN.
+    ollamaModels = ["deepseek-v4-pro:cloud" "deepseek-v4.1-flash:cloud"];
     # launchd has no ordering, so poll the server instead of racing it.
     ollamaModelLoader = pkgs.writeShellScript "ollama-model-loader" ''
       set -u

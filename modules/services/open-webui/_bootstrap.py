@@ -23,7 +23,6 @@ def save_state(path, state):
 async def migrate_accounts(passwords, state_path):
     from open_webui.internal.db import get_async_db
     from open_webui.models.auths import Auth, Auths
-    from open_webui.models.models import ModelForm, Models
     from open_webui.models.users import User, Users
     from open_webui.utils.auth import get_password_hash, verify_password
     from sqlalchemy import func, select
@@ -67,7 +66,6 @@ async def migrate_accounts(passwords, state_path):
         )
     if auth.email not in ("admin@localhost", "augusto@localhost"):
         raise RuntimeError("Unexpected Augusto credential identity")
-    users = {}
     for person, role in (("augusto", "admin"), ("livia", "user")):
         email = f"{person}@localhost"
         user = await Users.get_user_by_email(email)
@@ -110,29 +108,6 @@ async def migrate_accounts(passwords, state_path):
             raise RuntimeError("Could not update account identity")
         state[person] = user.id
         save_state(state_path, state)
-        users[person] = user
-
-    for person, user in users.items():
-        model_id = f"{person}.hermes-agent"
-        existing = await Models.get_model_by_id(model_id)
-        if existing and existing.user_id != user.id:
-            raise RuntimeError("Conflicting Hermes model owner")
-        form = ModelForm(
-            id=model_id,
-            name=f"Hermes — {person}",
-            base_model_id=None,
-            params=existing.params if existing else {},
-            meta=existing.meta if existing else {},
-            access_grants=[],
-            is_active=True,
-        )
-        result = (
-            await Models.update_model_by_id(model_id, form)
-            if existing
-            else await Models.insert_new_model(form, user.id)
-        )
-        if not result or result.user_id != user.id or result.access_grants:
-            raise RuntimeError("Could not enforce private profile model")
 
 
 def main():

@@ -42,6 +42,8 @@ def seed(home, managed, plugin, skins, provider):
     if legacy.is_symlink():
         legacy.unlink()
     config.pop("fallback_model", None)
+    # Nix once pinned dispatch to one card; the dispatcher now uses Hermes's memory-derived cap.
+    config.get("kanban", {}).pop("max_in_progress", None)
     # An explicit defer list replaces Hermes's curated one, so extend the current default.
     defaults = DEFAULT_CONFIG["tools"]["tool_search"]["defer"]
     defer = [*defaults, *(name for name in managed.get("defer", []) if name not in defaults)]

@@ -4,3 +4,6 @@ result
 .Trash-1000
 __pycache__
 .omp
+.claude
+.mcp.json
+.terraform

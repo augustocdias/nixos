@@ -11,13 +11,16 @@ let
       inherit model;
     }
   ];
-  ollama = [
+  ollama = model: [
     {
       provider = "custom";
-      model = "deepseek-v4.1-flash:cloud";
-      base_url = "http://127.0.0.1:11434/v1";
+      inherit model;
+      base_url = "http://macmini.home:11434/v1";
     }
   ];
+  # Each mac-hermes profile falls back to the DeepSeek model it does not lead with in _models.nix.
+  pro = "deepseek-v4-pro:cloud";
+  flash = "deepseek-v4.1-flash:cloud";
 in rec {
   laptop = {
     default = claude "claude-sonnet-5-5[1m]";
@@ -29,16 +32,18 @@ in rec {
     research = codex "gpt-6.1-sol";
     assistant = codex "gpt-6-astra";
   };
-  macmini = {
-    default = ollama;
-    coordinator = ollama;
-    programmer = ollama;
-    reviewer = ollama;
-    qa = ollama;
-    research = ollama;
-    assistant = ollama;
-    livia = ollama;
-    librarian-livia = ollama;
+  # Personal machine: every profile stays on DeepSeek through the M4's Ollama, never a work subscription.
+  mac-hermes = {
+    default = ollama pro;
+    librarian = ollama flash;
+    coordinator = ollama flash;
+    programmer = ollama pro;
+    reviewer = ollama flash;
+    qa = ollama pro;
+    research = ollama flash;
+    assistant = ollama pro;
+    livia = ollama pro;
+    librarian-livia = ollama flash;
+    home-automator = ollama flash;
   };
-  vps-hermes = laptop;
 }

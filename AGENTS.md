@@ -5,9 +5,9 @@ Declarative Den/aspect configuration for `augusto` across four hosts:
 | Host | Platform | Role |
 | --- | --- | --- |
 | `laptop` (`nixos`) | x86_64-linux | NixOS, Hyprland, DankMaterialShell, Home Manager |
-| `macmini` | aarch64-darwin | nix-darwin, Home Manager, OmniWM, voice services |
+| `macmini` | aarch64-darwin | nix-darwin, Home Manager, OmniWM, voice services, Ollama models, Coder workspaces |
 | `raspi` (`home`) | aarch64-linux | Headless Home Assistant appliance; no Home Manager user |
-| `vps-hermes` | x86_64-linux | Hetzner Cloud VPS, `server-base`, Hermes; minimal `user-server` Home Manager user |
+| `mac-hermes` | x86_64-linux | Intel Mac mini, `server-base`, always-on Hermes; minimal `user-server` Home Manager user |
 
 ## Topic docs
 
@@ -21,7 +21,7 @@ Declarative Den/aspect configuration for `augusto` across four hosts:
 | Compositor, greeter, window manager, keyboard, session, desktop shell; Obsidian, web clipper | [Desktop](docs/desktop.md) |
 | Herdr panes, workspaces, worktrees, plugins, sidebar, agent lifecycle | [Herdr](docs/herdr.md) |
 | Neovim plugins, LSP, formatters, linters | [Neovim](docs/neovim.md) |
-| Harness prompts, settings, skills, models, MCPs, approvals, sandbox, jail; work Hermes delegator; LLM wiki, librarians, wiki gate | [Coding agents](docs/coding-agents.md) |
+| Harness prompts, settings, skills, models, MCPs, approvals, sandbox, jail; Hermes profiles, Coder workspaces; LLM wiki, librarians, wiki gate | [Coding agents](docs/coding-agents.md) |
 
 Topic docs are a snapshot of the current system. Source files win when they disagree. When a change alters documented behavior, load the `writing-for-agents` skill and edit the owning topic in the same change:
 

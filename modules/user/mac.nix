@@ -3,7 +3,6 @@
     includes = with den.aspects; [
       user-base
       omniwm
-      hermes
     ];
 
     homeManager = {pkgs, ...}: {

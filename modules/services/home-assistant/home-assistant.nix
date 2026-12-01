@@ -2,6 +2,16 @@
   den.aspects.home-assistant = {
     nixos = {pkgs, ...}: let
       cards = pkgs.callPackage ./_lovelace-modules.nix {};
+      # nixpkgs installs only dist/clock-weather-card.js, but v3 imports hashed chunks and icons beside it.
+      # limit: drop this override once nixpkgs installs the whole dist/.
+      clock-weather-card = pkgs.home-assistant-custom-lovelace-modules.clock-weather-card.overrideAttrs {
+        installPhase = ''
+          runHook preInstall
+          mkdir $out
+          find dist -maxdepth 1 -type f ! -name '*.gz' -exec cp -t $out {} +
+          runHook postInstall
+        '';
+      };
       extraThemes = pkgs.callPackage ./_themes.nix {};
       berlin-transport = pkgs.callPackage ./_berlin-transport.nix {
         inherit (pkgs.home-assistant.python3Packages) async-timeout;
@@ -38,7 +48,6 @@
             battery-state-card
             bubble-card
             button-card
-            clock-weather-card
             decluttering-card
             fold-entity-row
             mini-graph-card
@@ -51,6 +60,7 @@
             vacuum-card
             weather-card
           ])
+          ++ [clock-weather-card]
           ++ (with cards; [
             berlin-transport-card
             birthday-reminder-card

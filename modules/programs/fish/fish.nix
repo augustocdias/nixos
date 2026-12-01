@@ -1,20 +1,30 @@
 {den, ...}: {
   den.aspects.fish = {
-    homeManager = {pkgs, ...}: let
+    homeManager = {
+      pkgs,
+      lib,
+      config,
+      ...
+    }: let
       isLinux = pkgs.stdenv.hostPlatform.isLinux;
+      # Minimal users (the hermes service user) lack these tools; alias each only where it is installed.
+      installed = name: lib.any (p: lib.getName p == name) config.home.packages;
+
+      toolAliases =
+        lib.optionalAttrs (installed "eza") {
+          ls = "eza";
+          ll = "eza -l";
+          la = "eza -la";
+          lt = "eza --tree";
+        }
+        // lib.optionalAttrs (installed "bat") {cat = "bat";}
+        // lib.optionalAttrs (installed "ripgrep") {grep = "rg";}
+        // lib.optionalAttrs config.programs.neovim.enable {
+          v = "nvim";
+          vim = "nvim";
+        };
 
       commonAliases = {
-        ls = "eza";
-        ll = "eza -l";
-        la = "eza -la";
-        lt = "eza --tree";
-
-        cat = "bat";
-        grep = "rg";
-
-        v = "nvim";
-        vim = "nvim";
-
         nix-clean = "sudo nix-collect-garbage --delete-older-than 14d && nix-collect-garbage --delete-older-than 14d";
         nix-flake-update = "nix flake update --flake ~/nixos";
         nix-check = "nix flake check ~/nixos";
@@ -120,7 +130,8 @@
         '';
 
         shellAliases =
-          commonAliases
+          toolAliases
+          // commonAliases
           // (
             if isLinux
             then linuxAliases

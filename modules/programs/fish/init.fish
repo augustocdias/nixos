@@ -10,11 +10,12 @@ else
 end
 
 # Set SSH to use GPG agent, unless an SSH session forwarded one
-if not set -q SSH_CONNECTION; or not test -S "$SSH_AUTH_SOCK"
+# Minimal users (the hermes service user) lack gpg, zoxide and starship.
+if command -q gpgconf; and begin; not set -q SSH_CONNECTION; or not test -S "$SSH_AUTH_SOCK"; end
     set -gx SSH_AUTH_SOCK (gpgconf --list-dirs agent-ssh-socket)
 end
 
-zoxide init fish | source
+command -q zoxide; and zoxide init fish | source
 
 # Vi key bindings
 fish_vi_key_bindings
@@ -31,5 +32,7 @@ function starship_transient_rprompt_func
 end
 
 # Initialize starship
-starship init fish | source
-enable_transience
+if command -q starship
+    starship init fish | source
+    enable_transience
+end

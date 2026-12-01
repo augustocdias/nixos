@@ -2,7 +2,7 @@
   lib,
   hermesInput,
   system,
-  # The macmini's WhatsApp pairing needs the bridge; other hosts take upstream's wheel as is.
+  # mac-hermes's WhatsApp pairing needs the bridge; other hosts take upstream's wheel as is.
   whatsappBridge ? true,
 }: let
   base = hermesInput.packages.${system}.messaging;

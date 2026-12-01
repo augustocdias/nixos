@@ -6,19 +6,18 @@ let
     augusto = {
       vault = "obsidian-vault";
       dir = "";
-      hosts = ["laptop" "macmini" "vps-hermes"];
-      # limit: the laptop curates until the VPS takes over; set "vps-hermes" at cutover, which drops the laptop's librarian.
-      curator = "laptop";
+      hosts = ["laptop" "mac-hermes"];
+      curator = "mac-hermes";
       librarian = "librarian";
       writers = ["default" "coordinator"];
       domain = "software engineering and AI research (systems, architecture, tools, practices, agents, models, techniques and papers), plus personal and household knowledge (home, devices, health, finance, travel, hobbies, people), home automation, self-hosting, NixOS and personal tech projects. Nothing company-specific";
     };
-    # Livia's vault never leaves the macmini: local Git history, no remote and no token.
+    # Livia's vault never leaves mac-hermes: local Git history, no remote and no token.
     livia = {
       vault = "livia-vault";
       dir = "livia";
-      hosts = ["macmini"];
-      curator = "macmini";
+      hosts = ["mac-hermes"];
+      curator = "mac-hermes";
       librarian = "librarian-livia";
       writers = ["livia"];
       domain = "broad personal knowledge";

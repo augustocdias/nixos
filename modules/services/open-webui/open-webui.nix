@@ -35,8 +35,6 @@
         secretPath
         config.sops.secrets.open_webui_augusto_password.path
         config.sops.secrets.open_webui_livia_password.path
-        config.sops.secrets.hermes_augusto_api_key.path
-        config.sops.secrets.hermes_livia_api_key.path
       ];
 
       tools = import ./_tools.nix {inherit (pkgs) fetchurl;};
@@ -62,7 +60,6 @@
           [ -s "$path" ] || { echo "Missing WebUI credential: $path" >&2; exit 1; }
         done
         export WEBUI_SECRET_KEY="$(cat ${secretPath})"
-        export OPENAI_API_KEYS="$(cat ${config.sops.secrets.hermes_augusto_api_key.path});$(cat ${config.sops.secrets.hermes_livia_api_key.path})"
         export OWUI_AUGUSTO_PASSWORD_FILE=${config.sops.secrets.open_webui_augusto_password.path}
         export OWUI_LIVIA_PASSWORD_FILE=${config.sops.secrets.open_webui_livia_password.path}
         ${bootstrapPython}/bin/python ${./_bootstrap.py}
@@ -98,27 +95,15 @@
 
           WEBUI_URL = "http://127.0.0.1:${toString port}";
 
-          ENABLE_OLLAMA_API = "False";
-          ENABLE_OPENAI_API = "True";
-          # Augusto is the root Hermes profile, served at /v1; Livia is a named profile.
-          OPENAI_API_BASE_URLS = "http://127.0.0.1:8650/v1;http://127.0.0.1:8650/p/livia/v1";
-          OPENAI_API_CONFIGS = builtins.toJSON {
-            "0" = {
-              enable = true;
-              model_ids = ["hermes-agent"];
-              prefix_id = "augusto";
-            };
-            "1" = {
-              enable = true;
-              model_ids = ["hermes-agent"];
-              prefix_id = "livia";
-            };
-          };
+          ENABLE_OLLAMA_API = "True";
+          OLLAMA_BASE_URL = "http://127.0.0.1:11434";
+          ENABLE_OPENAI_API = "False";
 
           WEBUI_AUTH = "True";
           ENABLE_SIGNUP = "False";
           BYPASS_ADMIN_ACCESS_CONTROL = "False";
-          BYPASS_MODEL_ACCESS_CONTROL = "False";
+          # Ollama's models carry no model rows, which non-admin users need without the bypass.
+          BYPASS_MODEL_ACCESS_CONTROL = "True";
           ENABLE_ADMIN_CHAT_ACCESS = "False";
 
           ENABLE_WEB_SEARCH = "True";

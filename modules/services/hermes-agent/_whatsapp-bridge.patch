@@ -1,6 +1,6 @@
 --- a/gateway/platforms/whatsapp_common.py
 +++ b/gateway/platforms/whatsapp_common.py
-@@ -309,12 +309,18 @@
+@@ -337,12 +337,18 @@
          try:
              shutil.copytree(install_bridge, hermes_home_bridge, dirs_exist_ok=True,
                              ignore=shutil.ignore_patterns("node_modules"))
@@ -11,11 +11,11 @@
              pass  # unreadable install tree: the mirror as it stands is still the best runnable copy
          return hermes_home_bridge
      try:
-         hermes_home_bridge.parent.mkdir(parents=True, exist_ok=True)
+         mkdir_under_hermes_home(hermes_home_bridge.parent)
          shutil.copytree(install_bridge, hermes_home_bridge, dirs_exist_ok=False)
 +        # Nix store permissions must not prevent the runtime npm install.
 +        for path in [hermes_home_bridge, *hermes_home_bridge.rglob("*")]:
 +            path.chmod(path.stat().st_mode | 0o200)
          return hermes_home_bridge
-     except Exception:
-         return install_bridge
+     except Exception as exc:
+         if bundled:  # callers npm install into the dir they get, which would break the bundle's code seal

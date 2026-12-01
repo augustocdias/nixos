@@ -30,9 +30,9 @@
   "web-translate": {
     "slug": "web_translate",
     "name": "Web Translate",
-    "url": "https://addons.thunderbird.net/thunderbird/downloads/file/1046251/web_translate-6.4-tb.xpi?src=",
+    "url": "https://addons.thunderbird.net/thunderbird/downloads/file/1056128/web_translate-6.7-tb.xpi?src=",
     "addonId": "admin@fastaddons.com_WebTranslate",
-    "sha256": "0v8ysbsql2dv2qfcix35xynzikbcjm51mjj3q8aszagc9fqaj6yn"
+    "sha256": "136v3w06c9hfw78plga4l0wgh9wa8v54pln000yp15alszhhh1vp"
   },
   "dictionary-de-de": {
     "slug": "german-dictionary-de_de-for-sp",

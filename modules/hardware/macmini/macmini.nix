@@ -16,6 +16,8 @@
       open-webui
       laya
       libretranslate
+      coder
+      podman
     ];
 
     darwin = {pkgs, ...}: let
@@ -221,10 +223,17 @@
           "snapmaker-orca"
           "mos"
           "freecad"
+          "tiptoi-manager"
         ];
 
         # Obsidian Web Clipper (App Store id from obsidianmd/obsidian-clipper README); needs the Apple ID signed in.
-        masApps."Obsidian Web Clipper" = 6720708363;
+        masApps = {
+          "Obsidian Web Clipper" = 6720708363;
+          "1Blocker" = 1365531024;
+          "1Password for Safari" = 1569813296;
+          "JSON Peep for Safari" = 1458969831;
+          "Polyglot" = 1471801525;
+        };
       };
 
       programs.fish.enable = true;

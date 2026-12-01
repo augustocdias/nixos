@@ -1,16 +1,16 @@
 --- a/src/commands.rs
 +++ b/src/commands.rs
-@@ -59,6 +59,7 @@
-     cmd("pane.zoom", &[opt("pane")], "Show only this pane of its tab, or all again."),
+@@ -60,6 +60,7 @@
+     cmd("pane.rename", &[opt("pane"), opt("name")], "Name a pane (default: the focused one; asks the person when no name; an empty name: unnamed again)."),
      cmd("pane.focus", &[opt("pane"), opt("terminal")], "Focus a pane (or the pane showing a terminal)."),
      cmd("pane.go", &[req("direction")], "Focus the pane or focusable mod to the \"left\", \"right\", \"up\" or \"down\"."),
 +    cmd("pane.navigate", &[req("direction"), opt("terminal")], "Navigate Neovim windows or adjacent panes; terminal identifies an editor's edge handoff."),
+     cmd("pane.resize", &[req("direction"), opt("pane"), opt("px")], "Move the border of a pane (default: the focused one) \"left\", \"right\", \"up\" or \"down\" by px (default 40), like dragging the divider."),
      cmd("pane.swap", &[opt("direction"), opt("pane"), opt("target")], "Swap a pane (default: the focused one) with its neighbor in a direction, or with another pane of its tab (target). Give exactly one of direction or target."),
      cmd("terminal.peek", &[req("terminal")], "Peek at a running terminal over the tab, with keep-as-tab and close controls."),
-     cmd("terminal.show", &[opt("terminal"), opt("pane")], "Show a terminal in a pane for now, in place of its own (no terminal: back)."),
 --- a/src/terminal.rs
 +++ b/src/terminal.rs
-@@ -566,7 +566,7 @@
+@@ -682,7 +682,7 @@
          self.shown_in.get() == FRAME.load(Ordering::Relaxed)
      }
  
@@ -21,7 +21,16 @@
          if let Some(ch) = g.channel
 --- a/src/window.rs
 +++ b/src/window.rs
-@@ -3035,11 +3035,26 @@
+@@ -3110,7 +3110,7 @@
+         // pane.go from a mod block starts at the block, not at the terminal block focused before it.
+         if terminal_block(&self.chrome, self.focused_pane.as_deref()).is_some()
+             && needs_model_pane(name, &args)
+-            && !(name == "pane.go" && self.focused_block.is_some())
++            && !(matches!(name, "pane.go" | "pane.navigate") && self.focused_block.is_some())
+         {
+             return json!({ "error": "a terminal layout block is focused, not a pane; focus a pane or pass an explicit pane id" });
+         }
+@@ -3370,11 +3370,26 @@
                  self.agent = self.model.address_of(&p);
                  self.swapped.remove(&p);
              }
@@ -48,11 +57,11 @@
 +                }
                  return self.go(dir, window, cx);
              }
-             "pane.swap" => {
-@@ -4630,7 +4645,7 @@
+             "pane.resize" => {
+@@ -5405,7 +5420,7 @@
  fn needs_model_pane(name: &str, args: &Value) -> bool {
      match name {
-         "pane.split" | "pane.close" | "pane.zoom" | "pane.swap" | "terminal.show" => AppWindow::arg(args, "pane").is_none(),
+         "pane.split" | "pane.close" | "pane.zoom" | "pane.swap" | "pane.rename" | "pane.resize" | "terminal.show" => AppWindow::arg(args, "pane").is_none(),
 -        "pane.go" => true,
 +        "pane.navigate" | "pane.go" => true,
          "terminal.open" | "terminal.keep" => matches!(AppWindow::arg(args, "place"), Some("right" | "down")),

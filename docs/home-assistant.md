@@ -27,7 +27,7 @@ To check what reached HA's Python environment, inspect `systemd.services.home-as
 
 ### ha-mcp (`_ha-mcp.nix`)
 
-ha-mcp exposes HA as an administration API over MCP: automations, scripts, scenes, helpers, dashboards, registries, history, and templates. Core's `mcp_server` integration is a different thing (Assist intents only) and is not used.
+ha-mcp exposes HA as an administration API over MCP: automations, scripts, scenes, helpers, dashboards, registries, history, and templates. Core's `mcp_server` integration is a different thing (Assist intents only); mac-hermes's household profiles use its `/api/mcp/assist` endpoint for Device control, and its `home-automator` profile uses ha-mcp (see [Coding agents](coding-agents.md#household-profiles)).
 
 It has two halves with different owners:
 

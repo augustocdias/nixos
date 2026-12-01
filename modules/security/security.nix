@@ -163,10 +163,10 @@ in {
       programs.ssh = {
         enable = true;
         enableDefaultConfig = false;
-        matchBlocks.vps-hermes = {
-          # limit: no address until the VPS is provisioned; set hostname to its IP or DNS name then.
-          user = "augusto";
-          remoteForwards = [
+        settings.mac-hermes = {
+          HostName = "mac-hermes.local";
+          User = "augusto";
+          RemoteForward = [
             {
               bind.address = "/run/user/1000/gnupg/S.gpg-agent";
               # gpg-agent runs supervised, so its extra socket is the socket unit's, not the conf's extra-socket.

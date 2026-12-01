@@ -4,10 +4,8 @@
   inputs,
   lib,
   pkgs,
-  homeDirectory,
-  osConfig,
 }: let
-  # limit: assumes the Hermes user's uid (1000, 1001 for vps-hermes's hermes user); derive it if a uid changes.
+  # limit: assumes the Hermes user's uid (1000, 1001 for mac-hermes's hermes user); derive it if a uid changes.
   runtimeDir = "/run/user/1000";
   # pnpm reads registry auth from this file instead of ~/.npmrc, which the sandbox hides.
   npmrcAuth = pkgs.writeText "npmrc" "//npm.pkg.github.com/:_authToken=\${NELLY_GH_REGISTRY_TOKEN}\n";
@@ -41,35 +39,11 @@ in rec {
     };
     # The sandbox refuses a missing bind source; these sockets appear only once their services start.
     wrapperDirs = ["${runtimeDir}/podman"];
-    apiServer = null;
   };
-  macmini = {
-    terminal = "local";
-    executionSoul = ./souls/_darwin.md;
-    agentGit = false;
-    desktop = true;
-    plugins = ["advanced-delegation" "homeassistant"];
-    provider = null;
-    whatsappBridge = true;
-    workMcp = false;
-    persons = ["livia"];
-    homeassistant = ["default" "coordinator" "livia"];
-    runtimeDir = null;
-    gitAgentDir = "${homeDirectory}/.local/state/hermes-git";
-    wrapperEnv = {};
-    wrapperDirs = [];
-    # Loopback OpenAI-compatible listener for Open WebUI and voice: the root serves /v1, each person /p/<name>/v1.
-    apiServer = {
-      port = "8650";
-      keys = {
-        default = osConfig.sops.secrets.hermes_augusto_api_key.path;
-        livia = osConfig.sops.secrets.hermes_livia_api_key.path;
-      };
-    };
-  };
-  # The laptop's Hermes on a VPS, run locally by the unprivileged hermes user, without the bubblewrap
-  # sandbox or the work MCPs.
-  vps-hermes = let
+  # The laptop's Hermes plus Livia's profiles on the Intel Mac mini, run locally by the unprivileged hermes user,
+  # without the bubblewrap sandbox or the work MCPs. Programmer, QA and reviewer run their terminals in Coder
+  # workspaces on the M4 macmini.
+  mac-hermes = let
     runtimeDir = "/run/user/1001";
     podman = "unix://${runtimeDir}/podman/podman.sock";
   in
@@ -82,16 +56,33 @@ in rec {
       executionSoul = ./souls/_server.md;
       plugins = lib.remove "bubblewrap" laptop.plugins;
       workMcp = false;
+      # No Claude subscription: every mac-hermes model runs on the M4's Ollama (_models.nix).
+      provider = null;
       # Headless: Desktop connects from the clients over SSH.
       desktop = false;
       # pnpm's work registry auth exists for the sandbox, which hides ~/.npmrc.
       wrapperEnv =
-        builtins.removeAttrs laptop.wrapperEnv ["PNPM_CONFIG_NPMRC_AUTH_FILE"]
+        builtins.removeAttrs laptop.wrapperEnv ["PNPM_CONFIG_NPMRC_AUTH_FILE" "CLAUDE_SUBSCRIPTION_DIRECTSDK_COMMAND"]
         // {
           DOCKER_HOST = podman;
           CONTAINER_HOST = podman;
         };
       # No YubiKey on the server: the user's own Git signs and pushes with the agent key.
       agentGit = true;
+      whatsappBridge = true;
+      persons = ["livia"];
+      # These profiles get Home Assistant core's MCP server at homeAssistant.assist: Device control only, the
+      # entities exposed to Assist. home-automator alone gets ha-mcp's administration MCP at homeAssistant.admin.
+      homeassistant = ["default" "coordinator" "livia"];
+      homeAssistant = {
+        assist = "https://ha.bordias.de/api/mcp/assist";
+        # The webhook id comes from the sops ha_webhook_id through home-automator's .env.
+        admin = "https://ha.bordias.de/api/webhook/\${HA_WEBHOOK_ID}";
+      };
+      coder = {
+        url = "http://macmini.home:3000";
+        profiles = ["programmer" "qa" "reviewer"];
+        executionSoul = ./souls/_coder.md;
+      };
     };
 }

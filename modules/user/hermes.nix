@@ -5,6 +5,8 @@
     includes = with den.aspects; [
       git
       fish
+      rtk
+      agent-shared
       hermes
     ];
 
@@ -14,16 +16,22 @@
       ...
     }: {
       sops = {
-        defaultSopsFile = ../hardware/vps-hermes/secrets.yaml;
+        defaultSopsFile = ../hardware/mac-hermes/secrets.yaml;
         defaultSopsFormat = "yaml";
         age.keyFile = osConfig.sops.age.keyFile;
         secrets = {
           github_token = {};
           agent_ssh_key = {};
+          coder_token = {};
+          ha_webhook_id = {};
         };
       };
-      # gh reads the agent token Hermes renders; claude logs in the Claude subscription once.
-      home.packages = [pkgs.gh pkgs.claude-code];
+      # gh reads the agent token Hermes renders. The rest is what agents' local terminals expect from a user PATH.
+      home.packages = with pkgs; [gh ripgrep fd jq yq-go tree python3 moreutils lsof];
+      programs.direnv = {
+        enable = true;
+        nix-direnv.enable = true;
+      };
     };
   };
 }

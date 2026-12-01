@@ -33,9 +33,5 @@ in {
     url = "github:oslook/hermes-desktop-plugin-office-3d";
     flake = false;
   };
-  # Include from a user aspect: den hands the darwin daemon to that user's host.
-  den.aspects.hermes = {
-    homeManager = import ./_work.nix {inherit inputs models fallbacks disabledSkills;};
-    darwin = import ./_darwin.nix;
-  };
+  den.aspects.hermes.homeManager = import ./_work.nix {inherit inputs models fallbacks disabledSkills;};
 }

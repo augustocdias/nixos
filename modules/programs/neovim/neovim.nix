@@ -175,7 +175,15 @@ in {
           codespell
           selene
           yamllint
-          hadolint
+          # limit: GHC 9.12.4 ships time-1.14 and Cabal-syntax 3.14, past these upper bounds; drop once nixpkgs hadolint builds again
+          (haskell.lib.compose.justStaticExecutables
+            (haskellPackages.override {
+              overrides = _: super: {
+                language-docker = haskell.lib.compose.doJailbreak super.language-docker;
+                spdx = haskell.lib.compose.doJailbreak super.spdx;
+              };
+            })
+            .hadolint)
           actionlint
           deadnix
           write-good
