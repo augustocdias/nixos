@@ -13,6 +13,7 @@
       omp-jail
       work
       hermes
+      wifiman
     ];
   };
 }

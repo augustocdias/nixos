@@ -305,6 +305,7 @@
           clockFormat = "24h";
           showSeconds = false;
           useFahrenheit = false;
+          enableRippleEffects = true;
           wallpaperFillMode = "Fill";
           greeterEnableFprint = true;
           greeterEnableU2f = true;
@@ -316,6 +317,7 @@
           fontScale = 1;
           lockScreenShowPowerActions = true;
           lockScreenShowProfileImage = true;
+          lockScreenFontFamily = "Notable";
           powerActionConfirm = true;
           powerActionHoldDuration = 0.5;
           powerMenuActions = [
@@ -339,6 +341,7 @@
               showOnLastDisplay = true;
               position = 1;
               mode = "compact";
+              middleClickAction = "close";
               taskbarAlign = "center";
               widgetExpansion = "popout";
               iconSize = 40;
@@ -352,10 +355,12 @@
               smartAutoHide = false;
               useOverlayLayer = false;
               editOnRightClick = false;
+              showEditWidgetsInContextMenu = true;
               showOnFullscreen = false;
               openOnOverview = false;
               groupByApp = false;
               separatePinnedAndRunningApps = false;
+              showRunningApps = true;
               restoreSpecialWorkspaceOnClick = false;
               isolateDisplays = false;
               indicatorStyle = "circle";
@@ -413,9 +418,12 @@
           firstDayOfWeek = 0;
           showWeekNumber = true;
           windSpeedUnit = "kmh";
+          springBounce = 2;
+          motionEffect = 3;
           density = "dense";
           interfaceStyle = "expressive";
           barElevationEnabled = false;
+          blurLayerOutlineOpacity = 0;
           blurredWallpaperLayer = false;
           blurWallpaperOnOverview = false;
           controlCenterColumns = 8;
@@ -562,6 +570,8 @@
           dashOptions = {
             media = {
               animatedArt = true;
+              titleFont = "Notable";
+              cardBackgrounds = true;
             };
           };
           iconThemeDark = "Papirus";
@@ -782,12 +792,38 @@
                   id = "developerUtilities";
                 }
                 {
+                  id = "sysmon";
                   enabled = true;
-                  id = "cpuUsage";
-                }
-                {
-                  enabled = true;
-                  id = "memUsage";
+                  style = "ring";
+                  metrics = [
+                    {
+                      device = "cpu";
+                      graph = false;
+                      on = true;
+                      vals = ["usage"];
+                    }
+                    {
+                      device = "memory";
+                      graph = false;
+                      on = true;
+                      vals = ["used"];
+                    }
+                    {
+                      device = "net:enp0s13f0u1u4u4";
+                      graph = false;
+                      on = false;
+                      vals = ["down" "up"];
+                    }
+                    {
+                      device = "net:wlp0s20f3";
+                      graph = false;
+                      on = false;
+                      vals = ["down" "up"];
+                    }
+                  ];
+                  label = "icon";
+                  popout = "processes";
+                  separator = "line";
                 }
                 {
                   enabled = true;
@@ -827,6 +863,12 @@
               widgetPadding = 5;
             }
           ];
+          builtInPluginSettings = {
+            dms_qr_generator.trigger = "qrg";
+            dms_power.trigger = "pw";
+            dms_clipboard_search.trigger = "cb";
+            dms_settings_search.trigger = "?";
+          };
           clipboardEnterToPaste = true;
         };
 

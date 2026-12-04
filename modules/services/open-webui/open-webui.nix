@@ -15,13 +15,8 @@
 
       secretPath = config.sops.secrets.open_webui_secret.path;
 
-      python = pkgs.python3.override {
-        packageOverrides = _: previous: {
-          # WebUI 0.12.3 requires MCP 1; MCP 2 also breaks PostHog's tests.
-          mcp = previous.mcp_1;
-        };
-      };
-      package = (pkgs.open-webui.override {python3Packages = python.pkgs;}).overridePythonAttrs (old: {
+      python = pkgs.python3;
+      package = pkgs.open-webui.overridePythonAttrs (old: {
         dependencies =
           (old.dependencies or [])
           ++ [

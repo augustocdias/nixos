@@ -3,10 +3,10 @@
   stdenvNoCC,
   lib,
 }: let
-  version = "0.40.19";
+  version = "0.40.21";
   archive = fetchurl {
     url = "https://github.com/ollama/ollama/releases/download/v${version}/ollama-darwin.tgz";
-    hash = "sha256-wzWAISjprDP8BZn6naZhw9RPvg3AF2u2ovQTQ4YgWUI=";
+    hash = "sha256-9us3Qvr6btm/4zfdy4BHpPw2m7dfTrQJd2FiThnAEqw=";
   };
 in {
   # Native fetcher on each platform; nix-update changes this single pin.

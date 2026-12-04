@@ -280,6 +280,10 @@
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    unifi-desktop-nix = {
+      url = "github:KristijanZic/unifi-desktop-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     uv2nix = {
       url = "github:pyproject-nix/uv2nix";
       inputs = {
