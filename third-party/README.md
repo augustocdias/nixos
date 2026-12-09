@@ -8,7 +8,7 @@ Licenses and provenance for text copied or adapted into this repository. Nothing
 - **Aleksei Ulianov / Sprut_AI**: [hermes-researcher-agent](https://github.com/AlekseiUL/hermes-researcher-agent). The research method, mode reference and brief template in `agent-shared/skills/research/` adapt this source alongside the existing Matt Pocock workflow. MIT, see `hermes-researcher-agent/LICENSE`; revision and adaptations are in `hermes-researcher-agent/UPSTREAM.md`.
 - **Dex Horthy**: the `show-me` skill from [humanlayer](https://github.com/humanlayer/humanlayer). The visual menu in the `pr` skill, see `mattpocock-skills/pr-CREDITS.md`.
 - **Lauren Tan**: [pstack](https://github.com/cursor/plugins/tree/main/pstack). The `unslop` skill in `modules/programs/agent-shared/skills/`. MIT, see `pstack/LICENSE`.
-- **Julius Brussee**: [Caveman](https://github.com/JuliusBrussee/caveman). The chat-style rules (`agent-shared/style/caveman.md`), the one-line finding format in `skills/code-review`, and the commit rules in `skills/git-conventions`. Apache-2.0, see `caveman/`.
+- **Julius Brussee**: [Caveman](https://github.com/JuliusBrussee/caveman). The chat-style rules (`agent-shared/style/chat.md`), the one-line finding format in `skills/code-review`, and the commit rules in `skills/git-conventions`. Apache-2.0, see `caveman/`.
 - **Dietrich Gebert**: [Ponytail](https://github.com/DietrichGebert/ponytail). The engineering rules (`agent-shared/style/ponytail.md`) and the quality checklist in `skills/code-review`. MIT, see `ponytail/LICENSE`.
 - **MINT**: [jgrep](https://github.com/kyu1204/jgrep). The work-only skill in `modules/services/work/skills/jgrep/`. MIT, see `jgrep/LICENSE`.
 
@@ -17,7 +17,7 @@ Licenses and provenance for text copied or adapted into this repository. Nothing
 - Source revision: `9b68f7ed12b05e7efaff18e65c5a3fc2849fd0a4` (4.0.1).
 - Copyright 2026 Julius Brussee.
 - License: Apache License 2.0 (`caveman/LICENSE`). `caveman/NOTICE` and the pre-3.0.0 MIT notice (`caveman/LICENSE-MIT`) are carried verbatim.
-- Copied from: `skills/caveman/SKILL.md`, into `agent-shared/style/caveman.md`.
+- Copied from: `skills/caveman/SKILL.md`, into `agent-shared/style/chat.md`.
 - Modifications (Apache-2.0 §4b):
   - Condensed the rules to the default intensity.
   - Removed the frontmatter, the `/caveman` level switching, the ultra/wenyan aliases, status reporting and hook-based activation. The rules load as always-on context instead.
@@ -25,6 +25,7 @@ Licenses and provenance for text copied or adapted into this repository. Nothing
   - Folded the caveman-commit rules into `skills/git-conventions`.
   - Pointed persisted prose to the `unslop` skill.
   - Applied the rules to saved text too: commits, docs, comments and tickets no longer switch to plain prose.
+  - Renamed the file and rewrote the rules for a reader whose first language is Portuguese: replies get short by saying fewer things, and a word list replaces jargon with plain words.
 
 ## pstack
 
@@ -34,8 +35,8 @@ Licenses and provenance for text copied or adapted into this repository. Nothing
 - Copied from: `pstack/skills/unslop/SKILL.md`, into `agent-shared/skills/unslop/SKILL.md`.
 - Modifications:
   - Removed `disable-model-invocation` and rewrote the description so the skill loads for saved prose.
-  - Added a scope line: Caveman sets the voice for chat and saved prose.
-  - Removed upstream rules 20, 22, 23, 24, 28 and 31, which Caveman states, and rule 33, which contradicts it, then numbered the remaining rules 1–21. Upstream rule numbers no longer match.
+  - Added a scope line: the chat style sets the voice for chat and saved prose.
+  - Removed upstream rules 20, 22, 23, 24, 28 and 31, which the chat style states, and rule 33, which contradicts it, then numbered the remaining rules 1–21. Upstream rule numbers no longer match.
 
 ## Ponytail
 
@@ -47,7 +48,7 @@ Licenses and provenance for text copied or adapted into this repository. Nothing
   - Removed the frontmatter, the levels table and level switching.
   - Folded the `ponytail-review` checklist into `skills/code-review`.
 
-All managed harnesses use the local Caveman and Ponytail rules. Updating these copies is a manual copy-and-review operation, independent of system package updates.
+All managed harnesses use the local chat style and Ponytail rules. Updating these copies is a manual copy-and-review operation, independent of system package updates.
 
 ## jgrep
 

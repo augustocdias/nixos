@@ -24,7 +24,7 @@
   contextText = lib.concatStringsSep "\n" [
     (builtins.readFile ./context.md)
     ("## Evidence and decisions\n\n" + builtins.readFile ./evidence.md)
-    (builtins.readFile ./style/caveman.md)
+    (builtins.readFile ./style/chat.md)
     (builtins.readFile ./style/ponytail.md)
   ];
 }

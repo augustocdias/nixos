@@ -253,7 +253,7 @@
     exec ${lib.getExe pkgs.coder} "$@"
   '';
   # Hermes souls skip the harness context, which names Claude/omp mechanics. Every soul ends with
-  # Caveman, as both harnesses do. Ponytail's change discipline applies to coding profiles: the
+  # the chat style, as both harnesses do. Ponytail's change discipline applies to coding profiles: the
   # programmer and the people, who code at home.
   people = ["default"] ++ persons;
   # A writer hands ingest to the librarian on the curator host; elsewhere the librarian's daily ingest picks it up.
@@ -279,7 +279,7 @@
       + builtins.readFile ../../programs/agent-shared/evidence.md
       + lib.optionalString (lib.elem name (["programmer"] ++ people)) ("\n" + builtins.readFile ../../programs/agent-shared/style/ponytail.md)
       + "\n"
-      + builtins.readFile ../../programs/agent-shared/style/caveman.md);
+      + builtins.readFile ../../programs/agent-shared/style/chat.md);
   # Catppuccin Mocha for the CLI; missing keys inherit the built-in default skin.
   skin = (pkgs.formats.yaml {}).generate "catppuccin-mocha.yaml" {
     name = "catppuccin-mocha";

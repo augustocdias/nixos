@@ -7,7 +7,7 @@ description: 'Use when writing or editing prose that outlives the chat: docs, PR
 
 Edit text to remove AI patterns. Scan for the patterns below, then rewrite. Preserve meaning and match the intended tone.
 
-These rules remove AI tells from chat and saved prose alike. Caveman, always loaded, sets the voice and owns the rules on ceremony, filler, hedging, sentence length and plain words; this list holds only what it does not cover.
+These rules remove AI tells from chat and saved prose alike. The chat style, always loaded, sets the voice and owns the rules on small talk, filler, hedging, sentence length and plain words; this list holds only what it does not cover.
 
 ## Patterns to detect and fix
 
