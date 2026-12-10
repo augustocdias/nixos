@@ -34,10 +34,6 @@
               --replace-fail '"layout": self.layout_name,' \
               '"layout": self.layout_name,
                             "local_layout_ready": self.documents.get("").is_some_and(|s| s.available),'
-            substituteInPlace defaults/layouts/main.json \
-              --replace-fail '"mod": "agents"' '"mod": "agents-enriched"' \
-              --replace-fail '"mod": "tabs"' '"mod": "tabs-enriched"' \
-              --replace-fail '"mod": "spaces"' '"mod": "spaces-enriched"'
             substituteInPlace defaults/AGENTS.md \
               --replace-fail '<!-- Written by the Herdr app on every start. Edits here are overwritten. -->' \
               ${lib.escapeShellArg ''
@@ -164,7 +160,7 @@
                 "super-c" = "terminal.open:claude";
               }
               // config.herdr.keys;
-            "layout:main"."ctrl-alt-b" = "layout.toggle:sidebar";
+            "layout:enriched"."ctrl-alt-b" = "layout.toggle:sidebar";
             terminal = {
               ${prefixKey} = "mod.open:tmux-prefix";
               "ctrl-h" = "pane.navigate:left";
@@ -177,6 +173,7 @@
               then "tmux-prefix.dismiss"
               else "tmux-prefix.send-prefix";
           });
+          "herdr-app/layouts/enriched.json".source = ./layouts/enriched.json;
           "herdr-app/mods/tmux-prefix/main.js".source = "${tmuxPrefix}/main.js";
           "herdr-app/mods/tmux-prefix/mod.json".source = "${tmuxPrefix}/mod.json";
           "herdr-app/programs.json".text = builtins.toJSON {

@@ -542,6 +542,7 @@
         then "profile_routes"
         else "default";
       backends.profile_routes.profiles = map (route: {name = route;}) routes;
+      auto_resume = true;
     };
     # Bootstrap merges into the existing config, so profiles without memory clear every memory source explicitly.
     memory =

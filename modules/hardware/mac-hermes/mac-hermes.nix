@@ -21,6 +21,9 @@
         openssh.authorizedKeys.keys = config.users.users.augusto.openssh.authorizedKeys.keys;
       };
 
+      # Hermes's package manager runs only its own generic-Linux Node (WhatsApp bridge), never PATH's.
+      programs.nix-ld.enable = true;
+
       boot.loader = {
         systemd-boot.enable = true;
         efi.canTouchEfiVariables = true;

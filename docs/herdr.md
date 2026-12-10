@@ -8,7 +8,7 @@ Herdr App and its Core backend come from the `llm-agents` input with no nixpkgs 
 
 Dependencies can substitute from `cache.numtide.com`, configured in `modules/defaults.nix`. Local patches change the App derivation, so the App itself compiles rather than using the upstream cached binary. The Nix daemon reads substituters from its activated configuration or a trusted user. Before cache configuration is activated, root can pass `--option extra-substituters https://cache.numtide.com` with the matching key.
 
-Home Manager owns personal settings, keys, program launcher entries, the theme, the prefix mod and the enriched agents mod. Runtime files remain writable, including `shared.json`, `view.json`, `data/`, `installed.json`, window state and `layouts/.state/`. Rebuilding on another machine restores the declared assets, not terminal sessions or window history.
+Home Manager owns personal settings, keys, program launcher entries, the theme, the prefix mod, the enriched agents mod and the `enriched` layout. Runtime files remain writable, including `shared.json`, `view.json`, `data/`, `installed.json`, window state and `layouts/.state/`. Rebuilding on another machine restores the declared assets, not terminal sessions or window history.
 
 Before first activation, back up existing unmanaged settings, keys or program files rather than forcing over them. Managed settings reject persistent GUI edits; make those changes in Nix. Transient zoom may still change in memory. Emergency reset can move the keys symlink, requiring a rebuild to restore it.
 
@@ -22,7 +22,7 @@ Terminal-focused Ctrl+H/J/K/L runs the packaged `pane.navigate` command. It send
 
 Neovim hands window-edge movement back with its Core terminal ID. The App ignores that request if the originating terminal no longer has focus, including while a dialog is open. Keep the command patch and the mappings in `configs/lua/utils/keymaps.lua` together when changing this protocol.
 
-The `herdr-tmux-prefix` input contains the upstream examples repository, but only the prefix mod's JavaScript and manifest are installed. Linux uses Super+H to open or dismiss its hint popup, leaving Ctrl+B available to terminal programs. Darwin retains the upstream Ctrl+B behavior. No custom layout or terminal arrangement is installed.
+The `herdr-tmux-prefix` input contains the upstream examples repository, but only the prefix mod's JavaScript and manifest are installed. Linux uses Super+H to open or dismiss its hint popup, leaving Ctrl+B available to terminal programs. Darwin retains the upstream Ctrl+B behavior. No layout or terminal arrangement from that repository is installed.
 
 The prefix input follows the upstream default branch. `nix flake update herdr-tmux-prefix` refreshes its locked revision; rebuild afterward to apply it. Source adaptations fail on changed upstream anchors rather than silently dropping behavior.
 
@@ -32,7 +32,7 @@ Other modules add launcher entries and global keys through the `herdr.programs` 
 
 ### Tab titles and agent picker
 
-The `herdr-navigation` input owns the Smart Tabs, Agent Picker, Agent Cards and Space Shortcuts mods in [their standalone repository](https://github.com/augustocdias/herdr-navigation). Its Home Manager module installs the files; `herdr.nix` connects the packaged main layout and Alt+W to them. Change mod code in that repository, then update the input and rebuild here. The optional community layout is not installed.
+The `herdr-navigation` input owns the Smart Tabs, Agent Picker, Agent Cards and Space Shortcuts mods in [their standalone repository](https://github.com/augustocdias/herdr-navigation). Its Home Manager module installs the files; `herdr.nix` connects the `enriched` layout and Alt+W to them. Change mod code in that repository, then update the input and rebuild here. The optional community layout is not installed.
 
 Titles are display-only and do not rewrite saved tab names. Descriptive names take precedence; launch defaults such as `shell` and the current program name remain automatic. Session titles prefer the existing activity integration, then native agent reports, then terminal titles. The picker searches full titles even when the visible label is truncated.
 
@@ -61,7 +61,9 @@ herdr-app check ~/.config/herdr-app/mods/space-open
 
 ## App sidebar
 
-The packaged main layout uses `agents-enriched` from `herdr-navigation`. Agent Cards shows native lifecycle status and activity metadata, with expanded details and real child terminals. Harness-reported internal workers are informational rows, not terminal targets. Activation copies the stock agents mod's runtime storage once if the enriched mod has none.
+The `enriched` layout (`modules/programs/herdr/layouts/enriched.json`) is a personal layout. It uses the stock `workspace-chrome`, `pane`, `files`, `changes` and `workspace-status` mods plus `spaces-enriched`, `agents-enriched` and `tabs-enriched`. The stock `main` layout is left unpatched: App replaces shipped layouts on every start, and its 0.1.20 redesign moved the sidebar into one `sheet-side` mod. The shown layout is runtime state in `shared.json`, not a setting. Select it once with `herdr-app do layout.switch '{"name":"enriched"}'`; App keeps the choice across restarts.
+
+The `enriched` layout uses `agents-enriched` from `herdr-navigation`. Agent Cards shows native lifecycle status and activity metadata, with expanded details and real child terminals. Harness-reported internal workers are informational rows, not terminal targets. Activation copies the stock agents mod's runtime storage once if the enriched mod has none.
 
 On Linux, `omp-activity.ts` and `claude-activity.py` send full snapshots through the launcher's `HERDR_ACTIVITY_SOCKET`. The bridge writes only the current terminal's `nix.activity` label. Native OSC reports own lifecycle status; these collectors enrich display metadata only. The model stays visible while idle, and session shutdown clears enrichment.
 
@@ -114,7 +116,7 @@ After creation, the path is re-read from `git worktree list --porcelain`. The di
 
 ### Sidebar buttons
 
-The packaged main layout uses `spaces-enriched` from `herdr-navigation`. Its folder and branch buttons beside the local `+` open the `space-open` dialog, a JavaScript port of `herdr-workspace` and `herdr-worktree`: same labels, existing-space matching, worktree preconditions and `<repo folder>/<branch>` convention. The worktree button takes the repository from the active space's first terminal, not a shell cwd. Instead of running `direnv allow` unconditionally, the dialog asks before trusting a folder's own `.envrc` that direnv has not allowed. The buttons act on this computer only.
+The `enriched` layout uses `spaces-enriched` from `herdr-navigation`. Its folder and branch buttons beside the local `+` open the `space-open` dialog, a JavaScript port of `herdr-workspace` and `herdr-worktree`: same labels, existing-space matching, worktree preconditions and `<repo folder>/<branch>` convention. The worktree button takes the repository from the active space's first terminal, not a shell cwd. Instead of running `direnv allow` unconditionally, the dialog asks before trusting a folder's own `.envrc` that direnv has not allowed. The buttons act on this computer only.
 
 The port is a copy, not a call into the Fish helpers. A behavior change to either helper or to the `git wa` directory convention needs the same change in `navigation/mods/space-open/main.js` of `herdr-navigation`.
 

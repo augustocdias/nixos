@@ -6,6 +6,7 @@
 
   den.aspects.wifiman = {
     nixos = {
+      config,
       lib,
       pkgs,
       ...
@@ -28,6 +29,9 @@
               + ''
                 substituteInPlace $out/share/applications/wifiman-desktop.desktop \
                   --replace-fail 'Exec=wifiman-desktop' 'Exec=wifiman-desktop %u'
+                # NixOS has no /bin/bash, so the daemon cannot exec wg-quick and Teleport never connects.
+                substituteInPlace $out/lib/wifiman-desktop/{wg-quick,wg_report.sh} \
+                  --replace-fail '#!/bin/bash' '#!${final.bash}/bin/bash'
               '';
           });
         })
@@ -49,6 +53,8 @@
         networkmanager
         iproute2
         wireguard-tools
+        # wg-quick adds firewall rules with iptables-restore when it routes all traffic.
+        config.networking.firewall.package
         procps
       ]);
     };

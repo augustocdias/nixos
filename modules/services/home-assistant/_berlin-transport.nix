@@ -7,13 +7,13 @@
 buildHomeAssistantComponent (finalAttrs: {
   owner = "vas3k";
   domain = "berlin_transport";
-  version = "0.5.2";
+  version = "0.6.0";
 
   src = fetchFromGitHub {
     owner = "vas3k";
     repo = "home-assistant-berlin-transport";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-ZkcZbX7aWBQ0Gd7GJ+gEV5LzZuONw9EfsOHCzUc5Ttg=";
+    hash = "sha256-W/46NTt8Mou8yg32LHpH15mJAoKKociWEO4pLV2TEeE=";
   };
 
   dependencies = [async-timeout];

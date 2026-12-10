@@ -16,7 +16,7 @@
 
     homeManager = {pkgs, ...}: {
       home.packages = [
-        (pkgs.jetbrains-plugins.lib.buildIdeWithPlugins pkgs.jetbrains.datagrip (with pkgs.jetbrains-plugins; [
+        (pkgs.jetbrains-plugins.lib.buildIdeWithPlugins pkgs.datagrip (with pkgs.jetbrains-plugins; [
           IdeaVIM
           com.intellij.ml.llm
           com.intellij.mcpServer
