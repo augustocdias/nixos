@@ -840,20 +840,28 @@
             name = "default";
             toolsets = personal;
             routes = roles ++ lib.filter (route: route == "librarian") wikiRoutes ++ lib.optional (homeAssistant != null) "home-automator";
-          }) {
-            gateway.multiplex_profiles = true;
-            kanban = {
-              dispatch_in_gateway = true;
-              dispatch_profiles = roles ++ ["coordinator"];
-              auto_decompose = false;
-              orchestrator_profile = "coordinator";
-              default_assignee = "coordinator";
-            };
-            auxiliary = {
-              kanban_decomposer = auxiliaryModel hostModels.coordinator;
-              triage_specifier = auxiliaryModel hostModels.coordinator;
-            };
-          };
+          }) ({
+              gateway.multiplex_profiles = true;
+              kanban = {
+                dispatch_in_gateway = true;
+                dispatch_profiles = roles ++ ["coordinator"];
+                auto_decompose = false;
+                orchestrator_profile = "coordinator";
+                default_assignee = "coordinator";
+              };
+              auxiliary = {
+                kanban_decomposer = auxiliaryModel hostModels.coordinator;
+                triage_specifier = auxiliaryModel hostModels.coordinator;
+              };
+            }
+            # The gateway starts this listener only once a sign-in provider is set up (hermes webapp register).
+            // lib.optionalAttrs (hostCfg.webappPort != null) {
+              webapp = {
+                enabled = true;
+                host = "0.0.0.0";
+                port = hostCfg.webappPort;
+              };
+            });
         soul = soul "default";
         plugin = true;
         env = envOf "default";

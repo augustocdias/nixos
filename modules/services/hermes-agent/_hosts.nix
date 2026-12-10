@@ -17,6 +17,8 @@ in rec {
     # Workers use the agent Git identity through the sandbox; the user's own Git stays on the YubiKey.
     agentGit = false;
     desktop = true;
+    # LAN port of the gateway's Webapp; null leaves it off.
+    webappPort = null;
     # Official plugins linked into every profile; each profile enables only the ones it uses.
     plugins = ["advanced-delegation" "bubblewrap" "hermes-security" "rea"];
     provider = "${inputs.hermes-official-plugins}/claude-subscription-directsdk";
@@ -60,6 +62,8 @@ in rec {
       provider = null;
       # Headless: Desktop connects from the clients over SSH.
       desktop = false;
+      # mac-hermes.nix opens this port in the firewall.
+      webappPort = 9120;
       # pnpm's work registry auth exists for the sandbox, which hides ~/.npmrc.
       wrapperEnv =
         builtins.removeAttrs laptop.wrapperEnv ["PNPM_CONFIG_NPMRC_AUTH_FILE" "CLAUDE_SUBSCRIPTION_DIRECTSDK_COMMAND"]

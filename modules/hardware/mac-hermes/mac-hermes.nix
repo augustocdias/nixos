@@ -24,6 +24,9 @@
       # Hermes's package manager runs only its own generic-Linux Node (WhatsApp bridge), never PATH's.
       programs.nix-ld.enable = true;
 
+      # The gateway's Webapp (webappPort in hermes-agent/_hosts.nix).
+      networking.firewall.allowedTCPPorts = [9120];
+
       boot.loader = {
         systemd-boot.enable = true;
         efi.canTouchEfiVariables = true;
