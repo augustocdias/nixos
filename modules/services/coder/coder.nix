@@ -16,6 +16,8 @@
         else
           export CODER_HTTP_ADDRESS=127.0.0.1:3000
         fi
+        # Same socket path as the podman-machine daemon (podman.nix) and augusto's shell.
+        export DOCKER_HOST="unix://$(/usr/bin/getconf DARWIN_USER_TEMP_DIR)podman/podman-machine-default-api.sock"
         # A flag, not CODER_EXTERNAL_AUTH_GITHUB_DEFAULT_PROVIDER_ENABLE: Coder parses every CODER_EXTERNAL_AUTH_<n>_* variable as a numbered provider and fails on it.
         # Git authenticates with the agent key forwarded from mac-hermes.
         exec ${lib.getExe pkgs.coder} server --external-auth-github-default-provider-enable=false
@@ -34,7 +36,6 @@
         CODER_BLOCK_DIRECT = "true";
         CODER_DISABLE_PATH_APPS = "true";
         CODER_CONNECTION_LOGS_RETENTION = "30d";
-        DOCKER_HOST = "unix:///tmp/podman/podman-machine-default-api.sock";
       };
       serviceConfig = {
         UserName = "augusto";

@@ -21,6 +21,8 @@
       launchd.daemons.podman-machine = {
         # `machine set` applies only to a stopped machine, which it is at boot; the disk can only grow.
         command = toString (pkgs.writeShellScript "podman-machine-start" ''
+          # The API socket lands in $TMPDIR/podman. Use augusto's login-session TMPDIR, so the socket path is the same whether this daemon or his shell starts the VM.
+          export TMPDIR="$(/usr/bin/getconf DARWIN_USER_TEMP_DIR)"
           podman=${lib.getExe pkgs.podman}
           $podman machine set --cpus "$(/usr/sbin/sysctl -n hw.ncpu)" --memory 16384 || echo "podman machine set cpus/memory failed"
           # Fails harmlessly once the disk is 300 GiB: Podman only accepts a larger size.
@@ -29,11 +31,7 @@
           $podman machine set --rootful || echo "podman machine set rootful failed"
           exec $podman machine start
         '');
-        environment = {
-          HOME = "/Users/augusto";
-          # The API socket lands in $TMPDIR/podman; Coder's DOCKER_HOST (coder.nix) expects /tmp.
-          TMPDIR = "/tmp";
-        };
+        environment.HOME = "/Users/augusto";
         serviceConfig = {
           UserName = "augusto";
           RunAtLoad = true;
