@@ -27,7 +27,7 @@
         };
       };
       # gh reads the agent token Hermes renders. The rest is what agents' local terminals expect from a user PATH.
-      home.packages = with pkgs; [gh ripgrep fd jq yq-go tree python3 moreutils lsof];
+      home.packages = with pkgs; [gh ripgrep fd jq yq-go tree python3 moreutils lsof neovim];
       programs.direnv = {
         enable = true;
         nix-direnv.enable = true;

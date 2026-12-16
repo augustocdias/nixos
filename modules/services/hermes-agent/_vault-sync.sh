@@ -19,6 +19,14 @@ report() {
   exit 1
 }
 
+# A network failure reports only when the next run fails too: one blip in runs every 15 minutes is noise.
+network() {
+  [ -e "$strike" ] && report "$1"
+  touch "$strike"
+  printf '%s\n' "$1" >&2
+  exit 1
+}
+
 if [ ! -d "$vault/.git" ]; then
   echo "vault-sync: $vault is not a Git checkout yet; nothing to do" >&2
   exit 0
@@ -29,6 +37,7 @@ git() { command git -C "$vault" -c commit.gpgsign=false -c core.hooksPath=/dev/n
 gitdir=$(git rev-parse --absolute-git-dir)
 last=$gitdir/vault-sync-report
 held=$gitdir/vault-sync-held
+strike=$gitdir/vault-sync-strike
 rebasing() { [ -e "$gitdir/rebase-merge" ] || [ -e "$gitdir/rebase-apply" ]; }
 
 if rebasing; then
@@ -97,7 +106,7 @@ if [ -n "${WIKI_TOKEN_FILE:-}" ]; then
   )
 fi
 
-git "${remote[@]}" fetch -q "$origin" || report "Wiki sync could not fetch $vault; the local commit is kept and was not pushed."
+git "${remote[@]}" fetch -q "$origin" || network "Wiki sync could not fetch $vault; the local commit is kept and was not pushed."
 # An empty remote has no branch yet: the push below creates it.
 if git rev-parse -q --verify "$tracking" >/dev/null && ! git rebase -q "$tracking"; then
   if rebasing; then
@@ -106,5 +115,5 @@ if git rev-parse -q --verify "$tracking" >/dev/null && ! git rebase -q "$trackin
   fi
   report "Wiki sync could not rebase $vault; the local commit is kept and was not pushed."
 fi
-git "${remote[@]}" push -q -u "$origin" "HEAD:$merge" || report "Wiki sync could not push $vault; the local commit is kept."
-rm -f "$last"
+git "${remote[@]}" push -q -u "$origin" "HEAD:$merge" || network "Wiki sync could not push $vault; the local commit is kept."
+rm -f "$last" "$strike"

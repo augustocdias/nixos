@@ -224,6 +224,8 @@
           "mos"
           "freecad"
           "tiptoi-manager"
+          # Reaches mac-hermes over its native SSH connection; no local Hermes runs here.
+          "hermes-desktop"
         ];
 
         # Obsidian Web Clipper (App Store id from obsidianmd/obsidian-clipper README); needs the Apple ID signed in.

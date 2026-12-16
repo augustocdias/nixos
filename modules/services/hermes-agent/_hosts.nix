@@ -28,6 +28,8 @@ in rec {
     # People profiles besides augusto, who is the root (default) profile.
     persons = [];
     homeassistant = [];
+    # Profiles that share one bankmcp data directory (~/.bankmcp), so they see the same bank accounts.
+    bank = [];
     inherit runtimeDir;
     gitAgentDir = "${runtimeDir}/hermes-git";
     # Exported by the hermes wrapper, so the gateway and every sandbox see them.
@@ -78,6 +80,7 @@ in rec {
       # These profiles get Home Assistant core's MCP server at homeAssistant.assist: Device control only, the
       # entities exposed to Assist. home-automator alone gets ha-mcp's administration MCP at homeAssistant.admin.
       homeassistant = ["default" "coordinator" "livia"];
+      bank = ["default" "livia"];
       homeAssistant = {
         assist = "https://ha.bordias.de/api/mcp/assist";
         # The webhook id comes from the sops ha_webhook_id through home-automator's .env.

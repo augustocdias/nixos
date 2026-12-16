@@ -79,12 +79,12 @@ in {
 
   berlin-transport-card = mkCard {
     pname = "berlin-transport-card";
-    version = "0.1.2-unstable-2026-10-07";
+    version = "0.1.3-unstable-2026-12-12";
     src = fetchFromGitHub {
       owner = "vas3k";
       repo = "lovelace-berlin-transport-card";
-      rev = "be73af705bc8ef11b978f6e37043b271d409dce5";
-      hash = "sha256-6kHdS8zB9BuzYcoT3G1CRJjvMPJ7vO5HmQ+pF1ltyAA=";
+      rev = "35c2281204404ff866a134183a03892f238f0d62";
+      hash = "sha256-sMfNSxReliuioPU6ZkozBwBQ+HFf4jHRRK6WkArDVkc=";
     };
     file = "dist/berlin-transport-card.js";
     description = "Timetable card for the berlin_transport integration";
