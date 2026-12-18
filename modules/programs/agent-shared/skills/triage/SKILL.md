@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 [Shared workflow](WORKFLOW.md)
 
-Resolve and retain the absolute `.dev-skills/` workspace path according to the shared workflow before reading configuration or writing supporting artifacts. Pass that absolute path to any subagents; a subprocess changing directory must not change artifact destinations. Paths below beginning with `.dev-skills/` mean that resolved workspace, not a new directory relative to the subprocess. Use the workspace configuration and domain-document references, preserving existing authoritative project documents.
+Resolve and retain the absolute `.dev-artifacts/` workspace path according to the shared workflow before reading configuration or writing supporting artifacts. Pass that absolute path to any subagents; a subprocess changing directory must not change artifact destinations. Paths below beginning with `.dev-artifacts/` mean that resolved workspace, not a new directory relative to the subprocess. Use the workspace configuration and domain-document references, preserving existing authoritative project documents.
 
 
 # Triage
@@ -24,7 +24,7 @@ Every comment or issue posted to the issue tracker during triage **must** start 
 ## Reference docs
 
 - [AGENT-BRIEF.md](AGENT-BRIEF.md): how to write durable agent briefs
-- [OUT-OF-SCOPE.md](OUT-OF-SCOPE.md): how the `.dev-skills/out-of-scope/` knowledge base works
+- [OUT-OF-SCOPE.md](OUT-OF-SCOPE.md): how the `.dev-artifacts/out-of-scope/` knowledge base works
 
 ## Roles
 
@@ -72,23 +72,23 @@ Show counts and a one-line summary per item. Let the maintainer pick.
 
 ## Triage a specific issue or PR
 
-1. **Gather context.** Read the full issue or PR (body, comments, labels, author, dates; for a PR, the diff too). Parse any prior triage notes so you don't re-ask resolved questions. Explore the codebase using the project's domain glossary, respecting ADRs in the area. Run two checks against the codebase: (a) **redundancy**: search for an existing implementation of the requested behavior by domain concept (not just the request's wording), and report where you looked. If found, it's an already-implemented `wontfix` (step 5). (b) **prior rejection**: read `.dev-skills/out-of-scope/*.md` and surface any that resembles this request.
+1. **Gather context.** Read the full issue or PR (body, comments, labels, author, dates; for a PR, the diff too). Parse any prior triage notes so you don't re-ask resolved questions. Explore the codebase using the project's domain glossary, respecting ADRs in the area. Run two checks against the codebase: (a) **redundancy**: search for an existing implementation of the requested behavior by domain concept (not just the request's wording), and report where you looked. If found, it's an already-implemented `wontfix` (step 5). (b) **prior rejection**: read `.dev-artifacts/out-of-scope/*.md` and surface any that resembles this request.
 
 2. **Recommend.** Tell the maintainer your category and state recommendation with reasoning, plus a brief codebase summary relevant to the request (including whether it's already implemented). Wait for direction.
 
-3. **Verify the claim.** Before grilling, verify the issue or PR with the relevant tests or commands. Accept user-reported failures and supplied output as ground truth; use new runs for causal evidence, not merely reconfirmation. For a PR, check out its actual head in the checkout/worktree authorized by the upfront `git-conventions` agreement, confirm its identity, and run the relevant checks against that diff. Preserve user work and unrelated worktrees. Headless workers return approval-dependent checkout, credential, or remote actions to the parent; the parent obtains required SSH approval before dispatch. Report confirmed evidence (with code path), failed probes, or insufficient detail separately; unavailable checkout/testing is not successful verification. Save durable diagnostic harnesses/evidence under `.dev-skills/debug/<slug>/`. Supported verification makes a stronger agent brief.
+3. **Verify the claim.** Before grilling, verify the issue or PR with the relevant tests or commands. Accept user-reported failures and supplied output as ground truth; use new runs for causal evidence, not merely reconfirmation. For a PR, check out its actual head in the checkout/worktree authorized by the upfront `git-conventions` agreement, confirm its identity, and run the relevant checks against that diff. Preserve user work and unrelated worktrees. Headless workers return approval-dependent checkout, credential, or remote actions to the parent; the parent obtains required SSH approval before dispatch. Report confirmed evidence (with code path), failed probes, or insufficient detail separately; unavailable checkout/testing is not successful verification. Save durable diagnostic harnesses/evidence under `.dev-artifacts/debug/<slug>/`. Supported verification makes a stronger agent brief.
 
 4. **Grill (if needed).** If the request needs fleshing out, load contextual `grilling` and `domain-modeling`, and grill it into shape a round of questions at a time, sharpening domain terms and updating the workspace `GLOSSARY.md` and `adr/` (or configured bounded-context documents) inline as decisions land.
 
-5. **Apply the outcome after approval:** Use configured tracker operations for labels/statuses, comments, and closure. Recommendation is not permission to mutate. For local Markdown, update the applicable ticket under `.dev-skills/features/<slug>/issues/`; retain the same category/state meaning and AI disclosure.
+5. **Apply the outcome after approval:** Use configured tracker operations for labels/statuses, comments, and closure. Recommendation is not permission to mutate. For local Markdown, update the applicable ticket under `.dev-artifacts/features/<slug>/issues/`; retain the same category/state meaning and AI disclosure.
 
    - `ready-for-agent`: post an agent brief comment ([AGENT-BRIEF.md](AGENT-BRIEF.md)).
    - `ready-for-human`: same structure as an agent brief, but note why it can't be delegated (judgment calls, external access, design decisions, manual testing).
    - `needs-info`: post triage notes (template below).
    - For `wontfix`, close the issue, with the comment depending on *why*:
-     - **Already implemented**: the change already exists in the codebase. Point to where it lives; do **not** write to `.dev-skills/out-of-scope/` (that KB is for *rejected* requests, not built ones).
+     - **Already implemented**: the change already exists in the codebase. Point to where it lives; do **not** write to `.dev-artifacts/out-of-scope/` (that KB is for *rejected* requests, not built ones).
      - **Rejected (bug)**: give a polite explanation, then close.
-     - **Rejected (enhancement)**: write to `.dev-skills/out-of-scope/<concept>.md`, include the rejection reasoning and prior-request references in the remote comment (or an approved accessible attachment), then close ([OUT-OF-SCOPE.md](OUT-OF-SCOPE.md)).
+     - **Rejected (enhancement)**: write to `.dev-artifacts/out-of-scope/<concept>.md`, include the rejection reasoning and prior-request references in the remote comment (or an approved accessible attachment), then close ([OUT-OF-SCOPE.md](OUT-OF-SCOPE.md)).
    - `needs-triage`: apply the role. Optional comment if there's partial progress.
 
 ## Quick state override

@@ -8,7 +8,7 @@ disable-model-invocation: true
 Read [Shared workflow](WORKFLOW.md) before following this skill.
 
 
-Write a handoff document summarising the current conversation so a fresh agent can continue the work. Resolve the absolute `.dev-skills/` workspace using the shared workflow, then save to `<workspace>/handoffs/<slug>.md`. If setup is missing, suggest the user invoke `setup-dev-skills` before writing the document.
+Write a handoff document summarising the current conversation so a fresh agent can continue the work. Resolve the absolute `.dev-artifacts/` workspace using the shared workflow, then save to `<workspace>/handoffs/<slug>.md`. If setup is missing, suggest the user invoke `setup-dev-skills` before writing the document.
 
 Include a "suggested skills" section in the document. Name each skill and mark it contextual or manual; the next agent loads contextual skills itself and leaves manual ones to the user. Include the absolute workspace path so the next agent does not resolve a different artifact location.
 

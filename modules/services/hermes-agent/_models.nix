@@ -12,10 +12,8 @@ let
     provider = "custom";
     default = model;
     base_url = "http://macmini.home:11434/v1";
-    context_length = 65536;
   };
-  # Pro reads text only; Flash is multimodal (vision).
-  pro = "deepseek-v4-pro:cloud";
+  # Flash is multimodal (vision), and Ollama retired Pro in its favor.
   flash = "deepseek-v4.1-flash:cloud";
 in rec {
   laptop = {
@@ -31,15 +29,15 @@ in rec {
   # Personal machine: every profile stays on DeepSeek through the M4's Ollama, never a work subscription.
   mac-hermes = {
     default = ollama flash;
-    librarian = ollama pro;
-    coordinator = ollama pro;
+    librarian = ollama flash;
+    coordinator = ollama flash;
     programmer = ollama flash;
-    reviewer = ollama pro;
+    reviewer = ollama flash;
     qa = ollama flash;
-    research = ollama pro;
+    research = ollama flash;
     assistant = ollama flash;
     livia = ollama flash;
-    librarian-livia = ollama pro;
-    home-automator = ollama pro;
+    librarian-livia = ollama flash;
+    home-automator = ollama flash;
   };
 }

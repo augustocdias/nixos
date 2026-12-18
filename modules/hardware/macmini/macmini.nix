@@ -16,8 +16,7 @@
       open-webui
       laya
       libretranslate
-      coder
-      podman
+      takt-worker
     ];
 
     darwin = {pkgs, ...}: let

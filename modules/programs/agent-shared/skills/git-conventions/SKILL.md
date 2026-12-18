@@ -35,7 +35,7 @@ Workers implement, test and review only their assigned checkout. A worker holdin
 
 Stage explicit intended production paths, then commit through the signing route below. Headless workers without the agent key return proposals instead of attempting unanswered prompts. Never change signing configuration, expose the GPG socket, or claim a declined action succeeded.
 
-Before staging/publication, inspect tracked/staged `.dev-skills/` artifacts; any such artifact blocks publication until the user resolves the conflict. Never silently untrack/discard it, force-add supporting artifacts, bulk-stage unrelated files, or publish artifact archive branches. Temporary preview wiring also stays out of implementation commits. PR bodies and configured ticket summaries may contain authorized concise evidence; artifact sharing needs a separate explicit request.
+Before staging/publication, inspect tracked/staged `.dev-artifacts/` artifacts; any such artifact blocks publication until the user resolves the conflict. Never silently untrack/discard it, force-add supporting artifacts, bulk-stage unrelated files, or publish artifact archive branches. Temporary preview wiring also stays out of implementation commits. PR bodies and configured ticket summaries may contain authorized concise evidence; artifact sharing needs a separate explicit request.
 
 ## Signing route
 

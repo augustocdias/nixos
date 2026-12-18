@@ -5,7 +5,7 @@ description: "Use when reviewing changes since a fixed point (commit, branch, ta
 
 [Shared workflow](WORKFLOW.md)
 
-Resolve and retain the absolute `.dev-skills/` workspace path according to the shared workflow before reading configuration or writing supporting artifacts. Pass that absolute path to any subagents; a subprocess changing directory must not change artifact destinations. Paths below beginning with `.dev-skills/` mean that resolved workspace, not a new directory relative to the subprocess. Use the workspace configuration and domain-document references, preserving existing authoritative project documents.
+Resolve and retain the absolute `.dev-artifacts/` workspace path according to the shared workflow before reading configuration or writing supporting artifacts. Pass that absolute path to any subagents; a subprocess changing directory must not change artifact destinations. Paths below beginning with `.dev-artifacts/` mean that resolved workspace, not a new directory relative to the subprocess. Use the workspace configuration and domain-document references, preserving existing authoritative project documents.
 
 
 Three-axis review of the actual requested diff (committed changes, work in progress, or PR) against a validated fixed point:
@@ -34,7 +34,7 @@ Look for the originating spec, in this order:
 
 1. Issue references in the commit messages (`#123`, `Closes #45`, GitLab `!67`, etc.), fetched via the workflow in the tracker doc.
 2. A path the user passed as an argument.
-3. The relevant `.dev-skills/features/<slug>/spec.md`, or existing authoritative project specifications identified through `domain.md` and repository evidence. Preserve tracked project documents as inputs; do not manufacture a spec from the diff.
+3. The relevant `.dev-artifacts/features/<slug>/spec.md`, or existing authoritative project specifications identified through `domain.md` and repository evidence. Preserve tracked project documents as inputs; do not manufacture a spec from the diff.
 4. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
 
 ### 3. Identify the standards sources
@@ -111,7 +111,7 @@ Present the reports under `## Standards`, `## Spec` and `## Proof` headings, ver
 
 End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
 
-Do not edit code during review or silently rerun user-reported failures. Report uncertainty and unavailable evidence honestly. Save reports only when requested, under `.dev-skills/reviews/<slug>.md`, retaining separate Standards, Spec and Proof sections.
+Do not edit code during review or silently rerun user-reported failures. Report uncertainty and unavailable evidence honestly. Save reports only when requested, under `.dev-artifacts/reviews/<slug>.md`, retaining separate Standards, Spec and Proof sections.
 
 ## Why separate axes
 

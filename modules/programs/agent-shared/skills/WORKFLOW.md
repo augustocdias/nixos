@@ -16,7 +16,7 @@ A comment in new or changed code earns its place only when it records what the c
 
 ## Workspace resolution
 
-`setup-dev-skills` initializes `.dev-skills/` in its invocation directory. For every other skill, find the nearest existing initialized `.dev-skills/` walking from the invocation directory up to and including the current Git working-tree root. Never cross that root, enter a different checkout, or search unrelated home directories. Outside Git, check only the invocation directory. Resolve and retain an absolute workspace path for the turn. Pass that path explicitly to delegates and anchor all output there, regardless of subprocess cwd.
+`setup-dev-skills` initializes `.dev-artifacts/` in its invocation directory. For every other skill, find the nearest existing initialized `.dev-artifacts/` walking from the invocation directory up to and including the current Git working-tree root. Never cross that root, enter a different checkout, or search unrelated home directories. Outside Git, check only the invocation directory. Resolve and retain an absolute workspace path for the turn. Pass that path explicitly to delegates and anchor all output there, regardless of subprocess cwd.
 
 A delegated worker uses the parent's explicitly supplied absolute workspace even when it lies outside the assigned checkout's Git root. This narrow exception permits shared supporting artifacts, not unrelated filesystem traversal. Do not rediscover or initialize a second workspace. Use separate worker evidence files; only the parent writes shared progress.
 
@@ -24,7 +24,7 @@ An initialized workspace contains `README.md` and `issue-tracker.md`. If require
 
 Do not follow a workspace or target symlink outside its intended directory. Preserve existing user documents and decisions. Existing tracked glossary, ADR, or standards documents may remain authoritative read-only inputs; record their locations in `domain.md`. Only a separately requested production-documentation change edits those sources.
 
-Before artifact writes, reject symlink escapes and tracked workspace targets. Resolve the local exclusion with `git rev-parse --path-format=absolute --git-path info/exclude`; preserve existing rules and append one `.dev-skills/` directory pattern only if absent. An inaccessible exclude file blocks writes: explain its exact path and error. Never edit `.gitignore`, global excludes, or automatically untrack files. Outside Git, disclose that exclusion is unavailable.
+A workspace is local-only or versioned. A versioned workspace has a tracked `.dev-artifacts/.gitignore` allowlist; the paths it re-includes are the versioned set, and every other workspace path stays local. Before artifact writes, reject symlink escapes and tracked workspace targets outside the versioned set. For a local-only workspace, resolve the local exclusion with `git rev-parse --path-format=absolute --git-path info/exclude`; preserve existing rules and append one `.dev-artifacts/` directory pattern only if absent. An inaccessible exclude file blocks writes: explain its exact path and error. Never edit `.gitignore`, global excludes, or automatically untrack files. Outside Git, disclose that exclusion is unavailable.
 
 ## Artifact index
 
@@ -33,7 +33,9 @@ All paths below are relative to the retained absolute workspace, not the reposit
 | Content | Path |
 | --- | --- |
 | Setup/configuration | `README.md`, `issue-tracker.md`, `triage-labels.md`, `domain.md`, `CODING_STANDARDS.md` |
-| Domain | `GLOSSARY.md`, optional `GLOSSARY-MAP.md`, `adr/NNNN-slug.md` |
+| Domain | `GLOSSARY.md`, optional `GLOSSARY-MAP.md`, `adr/NNNN-slug.md` unless `domain.md` records another ADR location |
+| Wiki clone, when ADRs live in a GitHub wiki | `wiki/` |
+| Versioned set, when versioned | `.gitignore` |
 | Bounded contexts, only when needed | `domains/<context>/GLOSSARY.md`, `domains/<context>/adr/` |
 | Local specification | `features/<slug>/spec.md` |
 | Local tickets and dependencies | `features/<slug>/issues/NN-slug.md` |
@@ -50,7 +52,7 @@ All paths below are relative to the retained absolute workspace, not the reposit
 | Human-run wizard and state | `wizards/<slug>.sh` and supporting files beside it |
 | Saved reviews / retrospectives, only when requested | `reviews/<slug>.md`, `retros/<slug>.md` |
 
-Remote specifications, tickets, and comments stay in the configured tracker. Include full necessary content or approved accessible attachments when publishing. An inaccessible local `.dev-skills/` link is not a published specification. Never include secrets or sensitive payloads in local artifacts or remote reports. Local ignore rules provide neither encryption nor backup exclusion and do not prevent `git add -f`.
+Remote specifications, tickets, and comments stay in the configured tracker. Include full necessary content or approved accessible attachments when publishing. An inaccessible local `.dev-artifacts/` link is not a published specification. Never include secrets or sensitive payloads in local artifacts or remote reports. Local ignore rules provide neither encryption nor backup exclusion and do not prevent `git add -f`.
 
 ## Checkout, delegation, and approvals
 
@@ -60,7 +62,7 @@ Existing permissions remain unchanged. Remote mutations, label creation, publica
 
 The parent owns approval-dependent actions and credentials; `git-conventions` owns the credential and signing routes.
 
-Before commits or publication, inspect tracked and staged supporting artifacts. If any `.dev-skills/` artifacts are tracked or staged, stop publication and explain the conflict without discarding or untracking user work. Never force-add supporting artifacts, temporary preview wiring, or artifact archive branches. Authorized PR bodies and tracker summaries may contain concise necessary evidence, not uploaded supporting files or inaccessible local links. Sharing generated artifacts needs a separate explicit request.
+Before commits or publication, inspect tracked and staged supporting artifacts. Files in the versioned set are ordinary project files. If any other `.dev-artifacts/` artifacts are tracked or staged, stop publication and explain the conflict without discarding or untracking user work. Never force-add supporting artifacts, temporary preview wiring, or artifact archive branches. Authorized PR bodies and tracker summaries may contain concise necessary evidence, not uploaded supporting files or inaccessible local links. Sharing generated artifacts needs a separate explicit request.
 
 Wizard scripts are for humans to run on the host. Give the exact host command. Do not run credential, provisioning, deployment, or privileged stages from the agent. Anchor scratch state beside the wizard, not its caller's cwd; explicitly distinguish an intended external target from supporting state. Never print secret values.
 

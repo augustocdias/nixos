@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 # Create a verification skill
 
-Every serious project needs a scripted way to drive the real app and prove behavior: launch it, exercise a feature the way a user would, and capture evidence. This skill generates that as a project-local skill at `<git-root>/.dev-skills/skills/verify-<app>/`, the folder where this project's personal skills live. Write it for the next agent, not for a human: it will be read cold, mid-task, by an agent that has never seen the app.
+Every serious project needs a scripted way to drive the real app and prove behavior: launch it, exercise a feature the way a user would, and capture evidence. This skill generates that as a project-local skill at `<git-root>/.dev-artifacts/skills/verify-<app>/`, the folder where this project's personal skills live. Write it for the next agent, not for a human: it will be read cold, mid-task, by an agent that has never seen the app.
 
 ## 1. Interview the repo, not the user
 
@@ -24,7 +24,7 @@ If the checkout doesn't build or start as-is, fix that first or report it precis
 
 ## 2. Generate the skill
 
-Write `<git-root>/.dev-skills/skills/verify-<app>/SKILL.md` with frontmatter (`name: verify-<app>` and a `description` that names the app, the surface and when to reach for it; without frontmatter the skill never registers) and these sections, each grounded in what the interview found, with no placeholders left:
+Write `<git-root>/.dev-artifacts/skills/verify-<app>/SKILL.md` with frontmatter (`name: verify-<app>` and a `description` that names the app, the surface and when to reach for it; without frontmatter the skill never registers) and these sections, each grounded in what the interview found, with no placeholders left:
 
 - **Launch:** the exact command that starts the app for verification, and how to tell it's ready (a log line, a prompt). Launch must reach a usable state from an empty data dir, including migrations and seed data. Ready means usable, not just that a process answers: a database health check can pass while its init scripts still run. Include teardown. For a short-lived CLI or TUI there is no server to keep alive: launch means build the binary or install deps once, then start each drive in its own isolated PTY or tmux session.
 - **Doctor:** one read-only check that answers "is this instance worth driving?": process up, right version or build, port owned by this run, auth valid. An agent runs it first whenever anything looks off.

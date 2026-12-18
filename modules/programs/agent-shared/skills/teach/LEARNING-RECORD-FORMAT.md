@@ -1,6 +1,6 @@
 # Learning Record Format
 
-Learning records live in `<workspace>/teach/<topic>/learning-records/`, where `<workspace>` is the resolved absolute `.dev-skills/` workspace. All `./learning-records/` paths below resolve from that teaching root. They use sequential numbering: `0001-slug.md`, `0002-slug.md`, etc. Create the directory lazily: only when the first record is written.
+Learning records live in `<workspace>/teach/<topic>/learning-records/`, where `<workspace>` is the resolved absolute `.dev-artifacts/` workspace. All `./learning-records/` paths below resolve from that teaching root. They use sequential numbering: `0001-slug.md`, `0002-slug.md`, etc. Create the directory lazily: only when the first record is written.
 
 They are the teaching equivalent of ADRs: they capture non-obvious lessons, key insights, and stated prior knowledge that will steer future sessions. They are used to calculate the zone of proximal development.
 

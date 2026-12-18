@@ -24,7 +24,7 @@ Edit only the verification skill's own directory: its `SKILL.md`, `features/` an
 
 ## Pass
 
-0. **Locate the target.** Find the verification skill under `<git-root>/.dev-skills/skills/` whose body has launch and drive sections and a feature map, usually `verify-<app>/`. With several candidates, ask which one. With none, stop and point at `create-verification-skill`.
+0. **Locate the target.** Find the verification skill under `<git-root>/.dev-artifacts/skills/` whose body has launch and drive sections and a feature map, usually `verify-<app>/`. With several candidates, ask which one. With none, stop and point at `create-verification-skill`.
 1. **Index hygiene.** Read the feature map README and list its sibling files. Fix missing, extra, duplicate or dead entries.
 2. **Source wave.** Spawn one read-only, fresh-context subagent per feature file, concurrently, subject to the harness delegation rules. Each explains how the user-facing feature works from source, flags likely doc drift with citations, and returns one concise live-verification recipe. Subagents only read: they drive nothing and edit nothing. Return shape: feature summary, source entry points, likely drift or none, one recipe.
 3. **Reconcile.** Every feature file has a returned summary. Merge overlapping recipes into as few app states as practical. Spot-check cited drift; leave clean claims as they are. Sweep recent changes for user-facing surfaces missing from the map, and require a concrete source path before calling one missing.

@@ -1,6 +1,6 @@
 # MISSION.md Format
 
-`MISSION.md` lives at the absolute teaching root `<workspace>/teach/<topic>/`, where `<workspace>` is the resolved `.dev-skills/` workspace. All paths in this format refer to that teaching tree, not the project root. It captures the _reason_ the user is learning this topic. Every teaching decision (what to teach next, which resources to surface, which exercises to design) should trace back to this document.
+`MISSION.md` lives at the absolute teaching root `<workspace>/teach/<topic>/`, where `<workspace>` is the resolved `.dev-artifacts/` workspace. All paths in this format refer to that teaching tree, not the project root. It captures the _reason_ the user is learning this topic. Every teaching decision (what to teach next, which resources to surface, which exercises to design) should trace back to this document.
 
 ## Template
 

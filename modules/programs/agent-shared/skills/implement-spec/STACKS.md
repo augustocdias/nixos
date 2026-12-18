@@ -14,7 +14,7 @@ A review covers a layer's patch, not its SHA. After a lower-layer fix moves the 
 
 ## Assigned checkouts and shared workspace
 
-Agree persistent accessible paths before creation. Default to `<absolute-workspace>/worktrees/<run>/<ticket>` inside locally excluded `.dev-skills/`; another established location must be accessible and explicitly approved. Never silently use sibling paths in session-private tmpfs or broaden mounts.
+Agree persistent accessible paths before creation. Default to `<absolute-workspace>/worktrees/<run>/<ticket>` inside ignored `.dev-artifacts/`; another established location must be accessible and explicitly approved. Never silently use sibling paths in session-private tmpfs or broaden mounts.
 
 Each worker gets its absolute source checkout, branch, parent/review-base SHA, prerequisite commits and the parent's absolute supporting workspace. Confirm actual cwd/branch/prerequisite SHA before coding. The supplied supporting workspace is a narrow exception to normal Git-root discovery: use it even outside the child's root, do not initialize a duplicate, and keep evidence in distinct local paths. Only the parent writes `features/<slug>/progress.md`.
 

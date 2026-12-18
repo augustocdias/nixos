@@ -23,11 +23,11 @@ A check can be both updated and bug: the update makes the verification describe 
 
 ## Edit scope
 
-Edit only the verification: models, harnesses, property files and the verify skill itself, under `<git-root>/.dev-skills/skills/`. Product code changes only when the user asks. When a property fails on the current code, keep the property and the model as strict as before and report the failure.
+Edit only the verification: models, harnesses, property files and the verify skill itself, under `<git-root>/.dev-artifacts/skills/`. Product code changes only when the user asks. When a property fails on the current code, keep the property and the model as strict as before and report the failure.
 
 ## Pass
 
-1. **Find the checks.** A verify skill has no fixed name, so find it by what it does: a skill under `<git-root>/.dev-skills/skills/` that runs a model checker, a prover or another verifier against named code. Read each one you find, or the one the user named. For each check, collect the property, the code it covers, the bounds and assumptions, the command that runs it, and the commit where it was last confirmed to describe the code. If no verify skill exists, stop and point at `create-formal-verification-skill`. If the skill records no sync commit, use the last commit that changed the verification files, and say so.
+1. **Find the checks.** A verify skill has no fixed name, so find it by what it does: a skill under `<git-root>/.dev-artifacts/skills/` that runs a model checker, a prover or another verifier against named code. Read each one you find, or the one the user named. For each check, collect the property, the code it covers, the bounds and assumptions, the command that runs it, and the commit where it was last confirmed to describe the code. If no verify skill exists, stop and point at `create-formal-verification-skill`. If the skill records no sync commit, use the last commit that changed the verification files, and say so.
 2. **Run it as it is.** Run each check once before you change anything, and record the result. A pass here only tells you the old description still holds. A failure here can be drift or a bug; decide which in step 5.
 3. **Read every change to covered code.** Diff the covered files from the sync commit to the current commit, and read each commit message. Look for code that moved: a covered function renamed, split or moved to another file is still covered code. Look for new code that touches the state a check guards, such as a new function that writes the same fields. Classify each change:
    - **No effect.** It alters nothing the verification describes, such as formatting, comments or paths the verification does not cover. Check this against the model or harness, not against the commit message.

@@ -22,7 +22,6 @@
         secrets = {
           github_token = {};
           agent_ssh_key = {};
-          coder_token = {};
           ha_webhook_id = {};
         };
       };

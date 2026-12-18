@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 [Shared workflow](WORKFLOW.md)
 
-Resolve and retain the absolute `.dev-skills/` workspace path according to the shared workflow before reading configuration or writing supporting artifacts. Pass that absolute path to any subagents; a subprocess changing directory must not change artifact destinations. Paths below beginning with `.dev-skills/` mean that resolved workspace, not a new directory relative to the subprocess. Use the workspace configuration and domain-document references, preserving existing authoritative project documents.
+Resolve and retain the absolute `.dev-artifacts/` workspace path according to the shared workflow before reading configuration or writing supporting artifacts. Pass that absolute path to any subagents; a subprocess changing directory must not change artifact destinations. Paths below beginning with `.dev-artifacts/` mean that resolved workspace, not a new directory relative to the subprocess. Use the workspace configuration and domain-document references, preserving existing authoritative project documents.
 
 
 This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
@@ -21,9 +21,9 @@ Read the resolved workspace’s `issue-tracker.md`, `triage-labels.md`, and `dom
 
 Reuse already agreed seams. If seams have not been agreed, check with the user that the proposed seams match their expectations.
 
-3. Write the spec using the template below. For the local tracker, write `.dev-skills/features/<slug>/spec.md`. For a remote tracker, propose publication through its configured approval route, including the full specification or an approved accessible attachment, never only a local workspace link. Apply the actual mapped `ready-for-agent` role after approval; do not assume a label exists or create it silently. No additional triage is needed for the agreed specification.
+3. Write the spec using the template below. For the local tracker, write `.dev-artifacts/features/<slug>/spec.md`. For a remote tracker, propose publication through its configured approval route, including the full specification or an approved accessible attachment, never only a local workspace link. Apply the actual mapped `ready-for-agent` role after approval; do not assume a label exists or create it silently. No additional triage is needed for the agreed specification.
 
-When the agreed work is handed to Hermes, preserve the execution choice in the specification. Background means `hc run --bg` without a visible pane, recorded as `Herdr: space=none`; decisions and approval needs return to the coordinator. Approved work requires an explicit assignee and its blocking cards as `parents`. The board MCP creates only `todo` or `ready` cards; native `kanban_create` uses `triage=false`. If the work needs a ticket breakdown, leave card creation to `to-tickets` so the specification does not become a duplicate runnable card.
+When the agreed work is handed to Hermes, approved work requires an explicit assignee and its blocking cards as `parents`. The board MCP creates only `todo` or `ready` cards; native `kanban_create` uses `triage=false`. If the work needs a ticket breakdown, leave card creation to `to-tickets` so the specification does not become a duplicate runnable card.
 
 <spec-template>
 

@@ -4,7 +4,7 @@
 # The agent runs the script; the user follows prompts in their terminal.
 #
 # Usage:
-#   bash /absolute/project/.dev-skills/debug/<slug>/hitl-loop.sh
+#   bash /absolute/project/.dev-artifacts/debug/<slug>/hitl-loop.sh
 # Copy into the resolved workspace debug/<slug>/ directory before adapting.
 # Keep generated fixtures and evidence beside this script, not in the caller cwd.
 #

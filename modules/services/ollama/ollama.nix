@@ -12,8 +12,9 @@
     ollama = (pkgs.callPackage ./_package.nix {}).package;
     ollamaHome = "/var/lib/ollama";
     ollamaPort = 11434;
-    # Open WebUI chats with these, and mac-hermes's Livia profiles use them over the LAN.
-    ollamaModels = ["deepseek-v4-pro:cloud" "deepseek-v4.1-flash:cloud"];
+    # Open WebUI chats with these, and mac-hermes's profiles use them over the LAN.
+    # GLM and Kimi lead no profile: they are there to pick per chat or session.
+    ollamaModels = ["deepseek-v4.1-flash:cloud" "glm-5.4:cloud" "kimi-k3.1-pro:cloud"];
     # launchd has no ordering, so poll the server instead of racing it.
     ollamaModelLoader = pkgs.writeShellScript "ollama-model-loader" ''
       set -u

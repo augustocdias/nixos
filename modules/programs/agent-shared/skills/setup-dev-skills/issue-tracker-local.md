@@ -1,6 +1,6 @@
 # Issue tracker: Local Markdown
 
-Issues and specifications live inside the absolute `.dev-skills/` workspace resolved for the turn. Paths below are workspace-relative, never subprocess-cwd-relative.
+Issues and specifications live inside the absolute `.dev-artifacts/` workspace resolved for the turn. Paths below are workspace-relative, never subprocess-cwd-relative.
 
 ## Conventions
 

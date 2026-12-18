@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 [Shared workflow](WORKFLOW.md)
 
-Resolve and retain the absolute `.dev-skills/` workspace path according to the shared workflow before reading configuration or writing supporting artifacts. Pass that absolute path to any subagents; a subprocess changing directory must not change artifact destinations. Paths below beginning with `.dev-skills/` mean that resolved workspace, not a new directory relative to the subprocess. Use the workspace configuration and domain-document references, preserving existing authoritative project documents.
+Resolve and retain the absolute `.dev-artifacts/` workspace path according to the shared workflow before reading configuration or writing supporting artifacts. Pass that absolute path to any subagents; a subprocess changing directory must not change artifact destinations. Paths below beginning with `.dev-artifacts/` mean that resolved workspace, not a new directory relative to the subprocess. Use the workspace configuration and domain-document references, preserving existing authoritative project documents.
 
 
 # To Tickets
@@ -65,10 +65,10 @@ Iterate until the user approves the breakdown.
 
 Publish the approved tickets through the configured mutation-approval route. **How** depends on the tracker setup configured; the tickets are the same either way, only the shape of the blocking edges changes:
 
-- **Local files** → write one file per ticket under `.dev-skills/features/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01` in dependency order (blockers first). Each file's "Blocked by" lists the numbers/titles it depends on. Use the per-ticket file template below: one ticket per file, never a single combined file.
+- **Local files** → write one file per ticket under `.dev-artifacts/features/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01` in dependency order (blockers first). Each file's "Blocked by" lists the numbers/titles it depends on. Use the per-ticket file template below: one ticket per file, never a single combined file.
 - **A real issue tracker (GitHub, Linear, …)** → publish one issue per ticket in dependency order (blockers first) so each ticket's blocking edges can reference real identifiers. Use the platform's native blocking relationship where it has one; otherwise set each ticket's "Blocked by" to the blocking issues. If the source was an existing issue, make each ticket its sub-issue (tracker doc's operation). Apply the actual mapped `ready-for-agent` role unless instructed otherwise; do not invent labels or create them without approval; the tickets are agent-grabbable by construction.
 
-Remote publications must include the needed content or approved accessible attachments, not only local `.dev-skills/` links. For local tickets, include a relative reference to `../spec.md` when a specification exists, and keep dependency references resolvable.
+Remote publications must include the needed content or approved accessible attachments, not only local `.dev-artifacts/` links. For local tickets, include a relative reference to `../spec.md` when a specification exists, and keep dependency references resolvable.
 
 Work the **frontier**: any ticket whose blockers are all done. For a purely linear chain that means top to bottom.
 
@@ -78,7 +78,7 @@ Do NOT close or modify any parent issue.
 
 Run this step only when the workspace's `issue-tracker.md` says the repo is tied to the Hermes board.
 
-1. Agree the card header with the user once for the whole set: the harness per role, the `git-conventions` decisions (branch and the five ownership categories), and visible or background execution. For visible execution, record the Herdr space, placement and whether it closes when done. "Do it in the background" means `hc run --bg` without a visible pane: set `herdr="space=none"` on every card. Future questions and approval needs go back to the coordinator, not to that terminal. If the user wants the coordinator to prepare a visible space, obtain its id before filing dispatchable cards; an omitted space would run them in the background.
+1. Load `git-conventions` and agree the card header with the user once for the whole set: its Git decisions, including whether to pin a branch (`git`: `branch=<name>`).
 2. File one card per published ticket in dependency order through `board_create`, with an explicit role in `assignee`. This tool has no triage option. Each card names its ticket's repository, the ticket reference in `tracker`, the agreed header fields and the spec slug as `tenant`. Pass every blocking card in `parents` when creating the card, not afterwards: a card with no blockers may start immediately. Inside Hermes, use `kanban_create` with `triage=false` and the same settings.
 3. Report the card ids beside the ticket references and the returned statuses. Unfinished dependencies put cards in `todo`; satisfied dependencies put them in `ready`. These approved tickets must not be decomposed or triaged again.
 

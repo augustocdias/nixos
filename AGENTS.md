@@ -5,7 +5,7 @@ Declarative Den/aspect configuration for `augusto` across four hosts:
 | Host | Platform | Role |
 | --- | --- | --- |
 | `laptop` (`nixos`) | x86_64-linux | NixOS, Hyprland, DankMaterialShell, Home Manager |
-| `macmini` | aarch64-darwin | nix-darwin, Home Manager, OmniWM, voice services, Ollama models, Coder workspaces |
+| `macmini` | aarch64-darwin | nix-darwin, Home Manager, OmniWM, voice services, Ollama models, takt worker |
 | `raspi` (`home`) | aarch64-linux | Headless Home Assistant appliance; no Home Manager user |
 | `mac-hermes` | x86_64-linux | Intel Mac mini, `server-base`, always-on Hermes; minimal `user-server` Home Manager user |
 
@@ -21,7 +21,7 @@ Declarative Den/aspect configuration for `augusto` across four hosts:
 | Compositor, greeter, window manager, keyboard, session, desktop shell; Obsidian, web clipper | [Desktop](docs/desktop.md) |
 | Herdr panes, workspaces, worktrees, plugins, sidebar, agent lifecycle | [Herdr](docs/herdr.md) |
 | Neovim plugins, LSP, formatters, linters | [Neovim](docs/neovim.md) |
-| Harness prompts, settings, skills, models, MCPs, approvals, sandbox, jail; Hermes profiles, Coder workspaces; LLM wiki, librarians, wiki gate | [Coding agents](docs/coding-agents.md) |
+| Harness prompts, settings, skills, models, MCPs, approvals, sandbox, jail; Hermes profiles, takt jobs; LLM wiki, librarians, wiki gate | [Coding agents](docs/coding-agents.md) |
 
 Topic docs are a snapshot of the current system. Source files win when they disagree. When a change alters documented behavior, load the `writing-for-agents` skill and edit the owning topic in the same change:
 
@@ -44,6 +44,6 @@ Topic docs are a snapshot of the current system. Source files win when they disa
 
 - Keep secrets encrypted with sops-nix; API keys live in `modules/security/secrets/env.yaml`. Read the `sops-secrets` skill before adding or exposing a secret.
 - Jail and permission changes affect both omp and Claude Code; keep approvals and sandbox boundaries intact. After changing `agent-shared/_bash.nix` or a harness `_permissions.nix`, inspect the rendered rules, not only the source.
-- Preserve human ownership of branches and checkouts and existing approval routes. Development-skill routing and `.dev-skills/` workspace boundaries follow [Coding agents](docs/coding-agents.md#development-skills).
+- Preserve human ownership of branches and checkouts and existing approval routes. Development-skill routing and `.dev-artifacts/` workspace boundaries follow [Coding agents](docs/coding-agents.md#development-skills).
 - Exercise changed behavior with the focused checks its topic names, and report which checks ran and what they did not cover.
-- Keep test code and probe scripts outside the repository, in `/tmp` or `.dev-skills/`. These are daily-driven machines: Augusto verifies a change by using it and rolls back the generation or fixes it right away, and rebuilds must stay fast. Add tests to the repository only when he asks for them.
+- Keep test code and probe scripts outside the repository, in `/tmp` or `.dev-artifacts/`. These are daily-driven machines: Augusto verifies a change by using it and rolls back the generation or fixes it right away, and rebuilds must stay fast. Add tests to the repository only when he asks for them.

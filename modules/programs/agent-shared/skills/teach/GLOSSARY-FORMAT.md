@@ -1,6 +1,6 @@
 # GLOSSARY.md Format
 
-`<workspace>/teach/<topic>/GLOSSARY.md` is the canonical language for this teaching tree, where `<workspace>` is the resolved absolute `.dev-skills/` workspace. This learning glossary is distinct from the project domain glossary; do not merge or overwrite them. All explainers, exercises, and learning records should adhere to its terminology. Building it is itself part of learning: compressing a concept into a tight definition is evidence the user understands it.
+`<workspace>/teach/<topic>/GLOSSARY.md` is the canonical language for this teaching tree, where `<workspace>` is the resolved absolute `.dev-artifacts/` workspace. This learning glossary is distinct from the project domain glossary; do not merge or overwrite them. All explainers, exercises, and learning records should adhere to its terminology. Building it is itself part of learning: compressing a concept into a tight definition is evidence the user understands it.
 
 ## Structure
 

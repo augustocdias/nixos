@@ -9,7 +9,7 @@ Runs on manual invocation, on user-requested implementation, and on explicit orc
 
 Implement the assigned work using the agreed checkout and Git ownership from `git-conventions`. Direct invocation establishes that agreement before mutations; delegated invocation inherits it and returns approval-dependent actions to the parent. Confirm the actual absolute cwd, branch, review-base SHA and prerequisite commits before coding. Do not mutate another worker's checkout or refs.
 
-Resolve and retain the absolute `.dev-skills/` workspace path using the shared workflow. Read `issue-tracker.md`, `domain.md`, and applicable coding standards there. If required configuration is absent, suggest the user invoke `setup-dev-skills`. Do not invoke that manual-only skill automatically.
+Resolve and retain the absolute `.dev-artifacts/` workspace path using the shared workflow. Read `issue-tracker.md`, `domain.md`, and applicable coding standards there. If required configuration is absent, suggest the user invoke `setup-dev-skills`. Do not invoke that manual-only skill automatically.
 
 If given a ticket reference, fetch its full body, comments, blockers and relevant specification using the configured tracker. State its title before starting. For local work, use the resolved workspace's `features/<slug>/spec.md` and ticket under `features/<slug>/issues/`. Resolve discoverable references with tools; ask only if genuinely ambiguous. Dependency satisfaction means verified implementation and required commits, not remote ticket closure; an open PR need not block a dependent assignment.
 

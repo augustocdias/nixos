@@ -56,6 +56,6 @@ Proceed when the command named the intended operation and target.
 
 Read the command result and keep any created IDs. Check `ls` or `status` for the intended placement or focus and for new errors. A successful launch reply does not prove the program started correctly; read its `terminal` with `hc read` as well.
 
-For visual changes, run `herdr-app shot <path>.png` and inspect the image. In the jail, choose a path inside the workspace, for example under `.dev-skills/`, so you can read the image. The screenshot shows Herdr's window, not the application under test. Use App commands rather than pointer or keyboard automation against the user's desktop.
+For visual changes, run `herdr-app shot <path>.png` and inspect the image. In the jail, choose a path inside the workspace, for example under `.dev-artifacts/`, so you can read the image. The screenshot shows Herdr's window, not the application under test. Use App commands rather than pointer or keyboard automation against the user's desktop.
 
 Report the observed result and any remaining error. Leave the user's App and Core running; a window operation never needs a restart.

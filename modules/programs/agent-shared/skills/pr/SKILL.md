@@ -5,7 +5,7 @@ description: "Use when writing or updating a PR body."
 
 [Shared workflow](WORKFLOW.md)
 
-Resolve and retain the absolute `.dev-skills/` workspace path according to the shared workflow before reading configuration or writing supporting artifacts. Pass that absolute path to any subagents; a subprocess changing directory must not change artifact destinations. Paths below beginning with `.dev-skills/` mean that resolved workspace, not a new directory relative to the subprocess. Use the workspace configuration and domain-document references, preserving existing authoritative project documents.
+Resolve and retain the absolute `.dev-artifacts/` workspace path according to the shared workflow before reading configuration or writing supporting artifacts. Pass that absolute path to any subagents; a subprocess changing directory must not change artifact destinations. Paths below beginning with `.dev-artifacts/` mean that resolved workspace, not a new directory relative to the subprocess. Use the workspace configuration and domain-document references, preserving existing authoritative project documents.
 
 
 Read the real repository PR template first and follow it when present. Otherwise use this template for writing the PR body. Preserve the Summary / Evidence / Merge Danger content in the repository’s required shape where compatible. Read `git-conventions` for commit/title/branch conventions and issue references; this skill owns PR-body structure, not competing conventions.
@@ -173,4 +173,4 @@ Describe whether it's a one-way or two-way door. You can walk back through two-w
 The blast radius is the potential impact or scope of the changes introduced by this PR. Consider all possibilities. Examples are layout shift, breakages for consumers, mobile responsiveness, etc.
 
 
-Use the actual diff and verification record, not expected outcomes. Include enough evidence in a remote PR body or approved accessible attachments; do not use local `.dev-skills/` links as the only evidence. If a durable local draft is requested, save it under the resolved `.dev-skills/reviews/<slug>.md`. Preserve the visual menu.
+Use the actual diff and verification record, not expected outcomes. Include enough evidence in a remote PR body or approved accessible attachments; do not use local `.dev-artifacts/` links as the only evidence. If a durable local draft is requested, save it under the resolved `.dev-artifacts/reviews/<slug>.md`. Preserve the visual menu.

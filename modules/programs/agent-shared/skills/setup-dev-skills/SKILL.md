@@ -1,6 +1,6 @@
 ---
 name: setup-dev-skills
-description: "Configure shared development skills: discover the project's tracker, triage vocabulary, domain documents, and standards; initialize a locally excluded .dev-skills workspace."
+description: "Configure shared development skills: discover the project's tracker, triage vocabulary, domain documents, and standards; initialize a .dev-artifacts workspace, local-only or partly versioned."
 disable-model-invocation: true
 ---
 
@@ -10,19 +10,18 @@ Read [Shared workflow](WORKFLOW.md) first. This is a prompt-driven discovery and
 
 ## 1. Explore the invocation directory
 
-Retain its absolute path. This skill initializes exactly `<invocation-directory>/.dev-skills/`, even when invoked in a repository subdirectory. Detect whether the directory is in a non-bare Git working tree. Read relevant already supplied project instructions; discover authoritative glossary, ADR, and standards references without guessing or rewriting context files.
+Retain its absolute path. This skill initializes exactly `<invocation-directory>/.dev-artifacts/`, even when invoked in a repository subdirectory. Detect whether the directory is in a non-bare Git working tree. Read relevant already supplied project instructions; discover authoritative glossary, ADR, and standards references without guessing or rewriting context files.
 
 Inspect existing workspace files, Git remotes, available tracker connections, project metadata, and real labels/statuses. Monorepo signals include package workspaces and genuinely separate packages with their own source. Default to a single domain context unless evidence requires several.
 
 Before any artifact writes:
 
 1. Refuse a workspace/target symlink escape. Do not overwrite or migrate an unrelated directory.
-2. In Git, check whether any target `.dev-skills/` files are tracked, including existing descendants. If so, stop: ignore rules cannot untrack them. Never run `git rm --cached` automatically.
+2. In Git, list tracked files under the target `.dev-artifacts/`. A tracked `.dev-artifacts/.gitignore` marks a versioned workspace (section F); every tracked file must be one it re-includes. Any other tracked file is a conflict: stop, because ignore rules cannot untrack it. Never run `git rm --cached` automatically.
 3. Resolve the exclusion file with `git rev-parse --path-format=absolute --git-path info/exclude`. Do not assume `.git` is a directory. This also supports a separate-git-dir checkout and a human-provided linked checkout.
-4. Append exactly one `.dev-skills/` line if absent, retaining existing content and newline boundaries. Use the unanchored directory pattern so initialization in a subdirectory is covered. Do not change `.gitignore`, global excludes, or Git configuration.
-5. If the exclusion file is inaccessible, report its exact path and missing permission. Do not claim safe exclusion or silently continue writing unexcluded artifacts.
+4. If the exclusion file is inaccessible, report its exact path and missing permission. Do not claim safe exclusion or silently continue writing unexcluded artifacts.
 
-Outside Git, initialization may proceed, but explicitly report that Git exclusion is unavailable. A rerun after `git init` must complete exclusion.
+Write the ignore rules for the versioning mode chosen in section F before any other artifact. Outside Git, initialization may proceed local-only, but explicitly report that Git exclusion is unavailable. A rerun after `git init` must complete exclusion.
 
 ## 2. Present findings and resolve configuration
 
@@ -51,6 +50,12 @@ When `triage` is not installed, skip triage vocabulary configuration. When it is
 
 Default to workspace `GLOSSARY.md` and `adr/`. Offer `GLOSSARY-MAP.md` plus `domains/<context>/` only when actual bounded contexts justify it. Record existing authoritative documents as read-only references in `domain.md`; never move, overwrite, or untrack them. Use [domain.md](domain.md) for consumer rules. Discover genuine terminology and verified coding standards. Do not invent either.
 
+Ask where new ADRs live, unless `domain.md` already records it. Recommend workspace `adr/`. Record the answer under `## ADR location` in `domain.md`:
+
+- Workspace `adr/` (and `domains/<context>/adr/`): the default.
+- GitHub wiki: verify with `gh repo view --json hasWikiEnabled`. Clone `<repository-url>.wiki.git` into `<workspace>/wiki/` after the `git-conventions` agreement; the clone fails until the wiki has a first page, which the user creates in the web UI. `wiki/` is never versioned in the project repository. Record the wiki URL, the clone path and the page name pattern `ADR-NNNN-slug`.
+- Another place the user names: record its path or URL and how an agent writes there.
+
 ### D. Hermes board
 
 Ask whether work in this repo is tracked on the Hermes kanban board, unless `issue-tracker.md` already says. The board is the user's own tracking copy: cards point at this repo's tickets, and Hermes roles launch agents from them. Recommend yes when the repo is under `~/dev` and the Hermes board MCP (`hermes-board`) is connected. Record the answer and the repo's absolute path in `issue-tracker.md` under `## Hermes board`; `to-tickets` and the Hermes coordinator read it there.
@@ -64,20 +69,45 @@ Project-specific skills, such as generated verification skills, live in `<worksp
 | `.claude/skills` | Claude Code |
 | `.agents/skills` | omp, and Hermes once the root is trusted |
 
-Create `<workspace>/skills/` and, for each link, a relative symlink to it (`.claude/skills -> ../.dev-skills/skills`), creating the parent folder if needed. Append each link path to the resolved exclusion file, anchored to the root with a leading `/` (`/.claude/skills`), using the same append rules as `.dev-skills/`. When the target already exists as a real or tracked folder, leave it untouched: link each project skill individually inside it (`.claude/skills/<name> -> ../../.dev-skills/skills/<name>`) and exclude each link path the same way. Hermes loads `.agents/skills` only from trusted roots: give the user `hermes -p <profile> skills trust <git-root>` for each Hermes profile that works in this repo, because the agent cannot change Hermes configuration. A linked worktree has its own root without these links; skills there load only after the same links are created in that worktree.
+Create `<workspace>/skills/` and, for each link, a relative symlink to it (`.claude/skills -> ../.dev-artifacts/skills`), creating the parent folder if needed. When `skills/` is versioned (section F), the links are versioned with it; otherwise append each link path to the resolved exclusion file, anchored to the root with a leading `/` (`/.claude/skills`), using the same append rules as `.dev-artifacts/`. When the target already exists as a real or tracked folder, leave it untouched: link each project skill individually inside it (`.claude/skills/<name> -> ../../.dev-artifacts/skills/<name>`) and exclude each link path the same way. Hermes loads `.agents/skills` only from trusted roots: give the user `hermes -p <profile> skills trust <git-root>` for each Hermes profile that works in this repo, because the agent cannot change Hermes configuration. A linked worktree has its own root without these links; skills there load only after the same links are created in that worktree.
+
+### F. Versioning
+
+In Git, ask whether workspace files will be committed to the project repository, unless a tracked `.dev-artifacts/.gitignore` or the exclusion line already answers it. Recommend local-only unless the user wants to share setup, decisions or project skills with the repository.
+
+- **Local-only**: append exactly one `.dev-artifacts/` line to the resolved exclusion file if absent, retaining existing content and newline boundaries. The unanchored directory pattern covers initialization in a subdirectory.
+- **Versioned**: ask which paths to version. The default set is the files that make the skills work plus shared decisions: `README.md`, `issue-tracker.md`, `triage-labels.md`, `domain.md`, `CODING_STANDARDS.md`, `GLOSSARY.md`, `GLOSSARY-MAP.md`, `domains/`, `adr/` and `skills/`. Everything else stays unversioned: specs, tickets and research live in the issue tracker. With the local Markdown tracker, tickets exist only in `features/`, so offer to add it. Write `.dev-artifacts/.gitignore` as an allowlist, and remove a `.dev-artifacts/` line this skill added to the exclusion file:
+
+```gitignore
+# setup-dev-skills: only re-included paths are versioned.
+/*
+!/.gitignore
+!/README.md
+!/issue-tracker.md
+!/triage-labels.md
+!/domain.md
+!/CODING_STANDARDS.md
+!/GLOSSARY.md
+!/GLOSSARY-MAP.md
+!/domains/
+!/adr/
+!/skills/
+```
+
+Change no other `.gitignore`, global excludes, or Git configuration. Setup only writes files; committing them follows `git-conventions`. Record the mode and versioned paths in `README.md`.
 
 ## 3. Confirm material changes
 
-Present discovered tracker/project selection, label mapping, domain layout, and any conflicts with prior choices. Resolve only unresolved material tradeoffs. Preserve existing user-edited documents and tracker decisions. Create missing documents; propose conflicting updates instead of replacing the directory. Do not add an Agent skills block to tracked context files.
+Present discovered tracker/project selection, label mapping, domain layout, ADR location, versioning mode and versioned paths, and any conflicts with prior choices. Resolve only unresolved material tradeoffs. Preserve existing user-edited documents and tracker decisions. Create missing documents; propose conflicting updates instead of replacing the directory. Do not add an Agent skills block to tracked context files.
 
 ## 4. Write shared prerequisites
 
 Create these documents at the absolute workspace path, retaining existing content:
 
-- `README.md`: purpose, selected project/tracker, document index, local sharing/backup and exclusion limitations, and invocation examples: Claude `/setup-dev-skills`, `/grill-me`; omp `/skill:setup-dev-skills`, `/skill:grill-me`, with contextual loading via `read skill://code-review`.
+- `README.md`: purpose, selected project/tracker, versioning mode and versioned paths, document index, sharing/backup and exclusion limitations, and invocation examples: Claude `/setup-dev-skills`, `/grill-me`; omp `/skill:setup-dev-skills`, `/skill:grill-me`, with contextual loading via `read skill://code-review`.
 - `issue-tracker.md`: selected tracker, concrete identifiers, complete verified operations, parents/blockers, wayfinding claims/resolutions, and the Hermes board answer.
 - `triage-labels.md`: five-role mapping and any unapplied remote proposals.
-- `domain.md`: domain layout, consumer rules, and links to authoritative existing documents.
+- `domain.md`: domain layout, ADR location, consumer rules, and links to authoritative existing documents.
 - `GLOSSARY.md`: discovered/agreed terms, or an honest empty glossary header pending real domain work.
 - `CODING_STANDARDS.md`: relevant verified rules and references, not new invented standards.
 - `skills/`: the project skills folder and its harness links from section E.
@@ -86,6 +116,6 @@ README indexes the lazy artifact locations from WORKFLOW.md. Do not create empty
 
 ## 5. Verify and report
 
-In Git, run `git check-ignore` on all new supporting files and project skill links, and confirm exclusion came from the intended local rule. Confirm each link resolves to `<workspace>/skills/`. Check that tracked ignore/context files remain untouched. On rerun, preserve a user-added note, existing exclusion rules, and tracker decisions; avoid duplicate exclusion entries and create only missing prerequisites. Outside Git, report the exclusion limit rather than claiming files are ignored.
+In Git, run `git check-ignore -v` on all new supporting files and project skill links. Local-only: each is ignored by the intended local rule. Versioned: each path in the versioned set is not ignored, and a sample unversioned path such as `features/x/spec.md` is ignored by the workspace `.gitignore`. Confirm each link resolves to `<workspace>/skills/`. Check that tracked ignore/context files remain untouched. On rerun, preserve a user-added note, existing exclusion rules, and tracker decisions; avoid duplicate exclusion entries and create only missing prerequisites. Outside Git, report the exclusion limit rather than claiming files are ignored.
 
 Report workspace's absolute path, tracker, existing authoritative sources, created/preserved documents, and unapplied remote proposals. Explain that users can edit the workspace documents; reruns fill gaps without resetting their choices. Other skills reuse the nearest initialized workspace within this checkout.

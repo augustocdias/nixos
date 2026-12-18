@@ -1,6 +1,6 @@
 # Out-of-Scope Knowledge Base
 
-The `.dev-skills/out-of-scope/` directory under the resolved workspace stores persistent records of rejected feature requests. It serves two purposes:
+The `.dev-artifacts/out-of-scope/` directory under the resolved workspace stores persistent records of rejected feature requests. It serves two purposes:
 
 1. **Institutional memory**: why a feature was rejected, so the reasoning isn't lost when the issue is closed
 2. **Deduplication**: when a new issue comes in that matches a prior rejection, the skill can surface the previous decision instead of re-litigating it
@@ -8,7 +8,7 @@ The `.dev-skills/out-of-scope/` directory under the resolved workspace stores pe
 ## Directory structure
 
 ```
-.dev-skills/out-of-scope/
+.dev-artifacts/out-of-scope/
 ├── dark-mode.md
 ├── plugin-system.md
 └── graphql-api.md
@@ -67,13 +67,13 @@ The reason should be substantive: not "we don't want this" but why. Good reasons
 
 The reason should be durable. Avoid referencing temporary circumstances ("we're too busy right now"); those aren't real rejections, they're deferrals.
 
-## When to check `.dev-skills/out-of-scope/`
+## When to check `.dev-artifacts/out-of-scope/`
 
-During triage (Step 1: Gather context), read all files in `.dev-skills/out-of-scope/`. When evaluating a new issue:
+During triage (Step 1: Gather context), read all files in `.dev-artifacts/out-of-scope/`. When evaluating a new issue:
 
 - Check if the request matches an existing out-of-scope concept
 - Matching is by concept similarity, not keyword: "night theme" matches `dark-mode.md`
-- If there's a match, surface it to the maintainer: "This is similar to `.dev-skills/out-of-scope/dark-mode.md`. We rejected this before because [reason]. Do you still feel the same way?"
+- If there's a match, surface it to the maintainer: "This is similar to `.dev-artifacts/out-of-scope/dark-mode.md`. We rejected this before because [reason]. Do you still feel the same way?"
 
 The maintainer may:
 
@@ -81,7 +81,7 @@ The maintainer may:
 - **Reconsider**: the out-of-scope file gets deleted or updated, and the issue proceeds through normal triage
 - **Disagree**: the issues are related but distinct, proceed with normal triage
 
-## When to write to `.dev-skills/out-of-scope/`
+## When to write to `.dev-artifacts/out-of-scope/`
 
 Only when an **enhancement** (not a bug) is *rejected* as `wontfix`. This applies to enhancement PRs exactly as it does to issues: a rejected PR is recorded here so the same request doesn't return as fresh code.
 
@@ -90,16 +90,16 @@ Do **not** write here when something is closed as `wontfix` because it's **alrea
 The flow:
 
 1. Maintainer decides a feature request is out of scope
-2. Resolve the absolute workspace and consult `issue-tracker.md` and `triage-labels.md`; check if a matching `.dev-skills/out-of-scope/` file already exists
+2. Resolve the absolute workspace and consult `issue-tracker.md` and `triage-labels.md`; check if a matching `.dev-artifacts/out-of-scope/` file already exists
 3. If yes: append the new issue to the "Prior requests" list
 4. If no: create a new file with the concept name, decision, reason, and first prior request
-5. Through the configured approval route, post a comment containing the AI disclosure, decision, reasoning, and prior-request references. Include the relevant content or an approved accessible attachment; a local `.dev-skills/` file is not remotely accessible evidence.
+5. Through the configured approval route, post a comment containing the AI disclosure, decision, reasoning, and prior-request references. Include the relevant content or an approved accessible attachment; a local `.dev-artifacts/` file is not remotely accessible evidence.
 6. Close the issue through the approved tracker operation and actual mapped `wontfix` role. For local Markdown, record the decision and state in the local ticket. Do not create missing remote labels without approval.
 
 ## Updating or removing out-of-scope files
 
 If the maintainer changes their mind about a previously rejected concept:
 
-- Delete the `.dev-skills/out-of-scope/` file
+- Delete the `.dev-artifacts/out-of-scope/` file
 - The skill does not need to reopen old issues; they're historical records
 - The new issue that triggered the reconsideration proceeds through normal triage

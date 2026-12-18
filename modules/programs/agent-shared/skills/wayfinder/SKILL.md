@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 [Shared workflow](WORKFLOW.md)
 
-Resolve and retain the absolute `.dev-skills/` workspace path according to the shared workflow before reading configuration or writing supporting artifacts. Pass that absolute path to any subagents; a subprocess changing directory must not change artifact destinations. Paths below beginning with `.dev-skills/` mean that resolved workspace, not a new directory relative to the subprocess. Use the workspace configuration and domain-document references, preserving existing authoritative project documents.
+Resolve and retain the absolute `.dev-artifacts/` workspace path according to the shared workflow before reading configuration or writing supporting artifacts. Pass that absolute path to any subagents; a subprocess changing directory must not change artifact destinations. Paths below beginning with `.dev-artifacts/` mean that resolved workspace, not a new directory relative to the subprocess. Use the workspace configuration and domain-document references, preserving existing authoritative project documents.
 
 
 A loose idea has arrived, too big for one agent session, and wrapped in fog: the way from here to the **destination** isn't visible yet. Wayfinding is about finding that way, not charging at the destination. This skill charts the way as a **shared map** on the repo's issue tracker, then works its **decision tickets** (questions whose resolution is a decision, not slices of a build to execute) one at a time until the route is clear.
@@ -25,7 +25,7 @@ Every map and ticket has a **name** (whether a remote issue or a local Markdown 
 
 ## The Map
 
-The map is the canonical artifact: a single issue labelled `wayfinder:map` on a remote tracker, or `.dev-skills/features/<slug>/map.md` for the local tracker. Its tickets are child issues remotely or individual files under `features/<slug>/issues/` locally, with explicit parent, type, status, assignee/claim, and blocker fields defined by `issue-tracker.md`.
+The map is the canonical artifact: a single issue labelled `wayfinder:map` on a remote tracker, or `.dev-artifacts/features/<slug>/map.md` for the local tracker. Its tickets are child issues remotely or individual files under `features/<slug>/issues/` locally, with explicit parent, type, status, assignee/claim, and blocker fields defined by `issue-tracker.md`.
 
 The map is an **index**, not a store. It lists the decisions made and points at the tickets that hold their detail; a decision lives in exactly one place, its ticket, so the map never restates it, only gists it and links.
 
@@ -75,7 +75,7 @@ A session **claims** a ticket by assigning it to the dev driving the map, **firs
 
 Blocking uses the tracker's **native** dependency relationship: essential because it renders the frontier _visually_ in the tracker's own UI, so the human sees what's takeable without opening the map. Only a tracker that lacks native blocking falls back to a body convention. A ticket is **unblocked** when every ticket blocking it is closed; the **frontier** is the open, unblocked, unclaimed children, the edge of the known.
 
-The answer isn't part of the body; it's recorded on resolution (see [Work through the map](#work-through-the-map)). Local assets created while resolving a ticket stay under the resolved workspace and link from the local ticket. Remote resolutions include enough findings to stand alone or approved accessible attachments; never publish an inaccessible `.dev-skills/` link as the only evidence.
+The answer isn't part of the body; it's recorded on resolution (see [Work through the map](#work-through-the-map)). Local assets created while resolving a ticket stay under the resolved workspace and link from the local ticket. Remote resolutions include enough findings to stand alone or approved accessible attachments; never publish an inaccessible `.dev-artifacts/` link as the only evidence.
 
 ## Ticket Types
 
@@ -119,7 +119,7 @@ User invokes with a loose idea.
 2. **Map the frontier.** Grill again, **breadth-first** this time: fan out across the whole space rather than deep on any one thread, surfacing the open decisions and the first steps takeable now. **If this surfaces no fog** (the way to the destination is already clear, the whole journey small enough for one session), you don't need a map. Stop and ask the user how they'd like to proceed.
 3. **Create the map** (label `wayfinder:map`): Destination and Notes filled in, Decisions-so-far empty, the fog sketched into **Not yet specified**.
 4. **Create the tickets you can specify now** as child issues of the map, then wire blocking edges in a **second pass** (issues need ids before they can reference each other). Write cross-references in that pass too, with real ids: a placeholder `#<n>` auto-links to an unrelated issue. Wiring sorts them into the frontier and the blocked; everything you can't yet specify stays in the fog: the **Not yet specified** section.
-5. **Fire the research subagents.** For each research ticket, dispatch a fresh subagent invoking contextual `research`, in parallel for independent investigations. Pass the ticket context, absolute workspace path, assigned checkout, and inherited ownership. Store findings under `.dev-skills/research/<slug>.md`, with a context pointer from the local ticket. When research requires code experiments, use an authorized throwaway `research/<name>` branch/checkout under the upfront `git-conventions` agreement; use separate authorized worktrees for concurrent checkout mutations, otherwise serialize them. Findings and supporting artifacts remain local and uncommitted: do not push an artifact branch or open a PR for it. Publish only an authorized concise findings summary to remote tickets; sharing supporting files requires a separate explicit request. The parent obtains needed SSH approval before dispatch and owns privileged Git/remote actions; headless workers return exact proposals rather than attempting prompts.
+5. **Fire the research subagents.** For each research ticket, dispatch a fresh subagent invoking contextual `research`, in parallel for independent investigations. Pass the ticket context, absolute workspace path, assigned checkout, and inherited ownership. Store findings under `.dev-artifacts/research/<slug>.md`, with a context pointer from the local ticket. When research requires code experiments, use an authorized throwaway `research/<name>` branch/checkout under the upfront `git-conventions` agreement; use separate authorized worktrees for concurrent checkout mutations, otherwise serialize them. Findings and supporting artifacts remain local and uncommitted: do not push an artifact branch or open a PR for it. Publish only an authorized concise findings summary to remote tickets; sharing supporting files requires a separate explicit request. The parent obtains needed SSH approval before dispatch and owns privileged Git/remote actions; headless workers return exact proposals rather than attempting prompts.
 6. Stop: charting is one session's work; it hand-resolves nothing.
 
 ### Work through the map

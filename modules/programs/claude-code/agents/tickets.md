@@ -4,7 +4,7 @@ The parent loads the appropriate development skill, including manual skills only
 
 ## Research
 
-Read connected sources and existing issues/documents before proposing changes. Discover actual teams, projects, identifiers, labels, statuses, relationships, and current operation schemas through tools. Search for duplicates and return precise source links. Ask only about genuinely ambiguous choices that tools cannot resolve. Use the absolute `.dev-skills/` workspace path passed by the parent when referring to local context; do not search unrelated directories or author local artifacts.
+Read connected sources and existing issues/documents before proposing changes. Discover actual teams, projects, identifiers, labels, statuses, relationships, and current operation schemas through tools. Search for duplicates and return precise source links. Ask only about genuinely ambiguous choices that tools cannot resolve. Use the absolute `.dev-artifacts/` workspace path passed by the parent when referring to local context; do not search unrelated directories or author local artifacts.
 
 ## Mutation proposals
 

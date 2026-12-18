@@ -32,14 +32,7 @@
     auth = "oauth";
     trust = "full";
   };
-  coder = hostCfg.coder or null;
-  coderProfiles = lib.optionals (coder != null) coder.profiles;
-  # The security scanner reads the checkout on this host; a Coder workspace's checkout lives on the M4.
-  hermesSecurity = name: hasPlugin "hermes-security" && name == "reviewer" && !(lib.elem name coderProfiles);
-  executionSoulOf = name:
-    if lib.elem name coderProfiles
-    then coder.executionSoul
-    else hostCfg.executionSoul;
+  hermesSecurity = name: hasPlugin "hermes-security" && name == "reviewer";
   auxiliaryModel = model: (builtins.removeAttrs model ["default"]) // {model = model.default;};
   utilityModel = auxiliaryModel hostModels.default // {reasoning_effort = "low";};
   desktopSettings = pkgs.writeText "hermes-desktop-settings.json" (builtins.toJSON (import ./_desktop-settings.nix));
@@ -246,41 +239,20 @@
     chmod -R u+w $out
     substituteInPlace $out/gog/SKILL.md --replace-fail @gog@ ${lib.getExe gog}
   '';
-  plugin = pkgs.runCommand "hermes-workflow" {} (''
-      mkdir -p $out
-      cp ${./plugin}/*.py $out/
-      cp ${./plugin/plugin.yaml} $out/plugin.yaml
-      cp ${pkgs.writeText "settings.json" (builtins.toJSON {
-        inherit port dev roles;
-        extra_repos = ["${homeDirectory}/nixos"];
-      })} $out/settings.json
-    ''
-    + lib.optionalString (coder != null) ''
-      chmod u+w $out/__init__.py
-      cat ${./_coder-workflow.py} >> $out/__init__.py
-    '');
-  coderPlugin = pkgs.runCommand "hermes-coder" {} ''
+  plugin = pkgs.runCommand "hermes-workflow" {} ''
     mkdir -p $out
-    cp ${./coder}/*.py ${./coder}/plugin.yaml $out/
+    cp ${./plugin}/*.py $out/
+    cp ${./plugin/plugin.yaml} $out/plugin.yaml
     cp ${pkgs.writeText "settings.json" (builtins.toJSON {
-      template = "nix";
-      profiles = coderProfiles;
-      user = config.home.username;
-      agent_socket = gitAgentSocket;
-      git = {
-        inherit (config.programs.git.settings.user) name email;
-        signing_key = agentPublicKey;
-      };
-      github_known_hosts = githubKnownHostsText;
+      inherit port dev roles;
+      extra_repos = ["${homeDirectory}/nixos"];
     })} $out/settings.json
   '';
-  # The token stays in the sops file; it reaches coder only through the environment of each call.
-  coderCli = pkgs.writeShellScriptBin "coder" ''
-    export CODER_URL=${coder.url}
-    CODER_SESSION_TOKEN="$(${pkgs.coreutils}/bin/cat ${config.sops.secrets.coder_token.path})"
-    export CODER_SESSION_TOKEN
-    exec ${lib.getExe pkgs.coder} "$@"
-  '';
+  # `takt skill print` is the skill this takt build carries, so it follows the flake input.
+  taktSkill = lib.optional (hostCfg.taktSkill or false) "${pkgs.runCommand "takt-skill" {} ''
+    mkdir -p $out/takt
+    ${inputs.takt.packages.${pkgs.stdenv.hostPlatform.system}.takt}/bin/takt skill print > $out/takt/SKILL.md
+  ''}";
   # Hermes souls skip the harness context, which names Claude/omp mechanics. Every soul ends with
   # the chat style, as both harnesses do. Ponytail's change discipline applies to coding profiles: the
   # programmer and the people, who code at home.
@@ -300,8 +272,7 @@
       )
       + lib.optionalString (lib.elem name (roles ++ ["coordinator"])) (builtins.readFile ./souls/_role.md)
       + lib.optionalString (lib.elem name (roles ++ ["coordinator"])) (builtins.readFile ./souls/_skills.md)
-      + lib.optionalString (lib.elem name (roles ++ ["coordinator"] ++ people)) (builtins.readFile (executionSoulOf name))
-      + lib.optionalString (coder != null && name == "coordinator") (builtins.readFile ./souls/_coder-coordinator.md)
+      + lib.optionalString (lib.elem name (roles ++ ["coordinator"] ++ people)) (builtins.readFile hostCfg.executionSoul)
       + lib.optionalString (writersOf ? ${name}) (builtins.replaceStrings ["@handover@"] [(handover writersOf.${name})] (wikis.soul ./souls/_wiki.md writersOf.${name}))
       + builtins.readFile ./souls/_formatting.md
       + "\n# Evidence\n\n"
@@ -477,10 +448,7 @@
       deny = ["*nixos-rebuild*" "*darwin-rebuild*"];
     };
     terminal = {
-      backend =
-        if lib.elem name coderProfiles
-        then "coder"
-        else hostCfg.terminal;
+      backend = hostCfg.terminal;
       degraded_mode = "fail";
       # Every session starts here, kanban workers included: a card's workspace does not move the
       # bubblewrap cwd. Workers reach their checkout through the ~/dev bind below.
@@ -510,7 +478,7 @@
       bell_on_prompt = true;
     };
     skills = {
-      external_dirs = ["${sharedSkills.package}" "${./skills}"];
+      external_dirs = ["${sharedSkills.package}" "${./skills}"] ++ taktSkill;
       disabled = disabledSkills;
     };
     plugins = {
@@ -518,8 +486,7 @@
         ["rtk-rewrite" "hermes-workflow" "advanced-delegation" "office-3d" "wiki-gate" "kanban-transcripts"]
         ++ lib.optional bubblewrap "bubblewrap"
         ++ lib.optional security "hermes-security"
-        ++ lib.optional rea "rea"
-        ++ lib.optional (coder != null) "coder";
+        ++ lib.optional rea "rea";
       entries = lib.optionalAttrs bubblewrap {
         bubblewrap.settings = {
           profile = "network";
@@ -885,7 +852,7 @@
             toolsets = personal;
             routes = roles ++ lib.filter (route: route == "librarian") wikiRoutes ++ lib.optional (homeAssistant != null) "home-automator";
           }) ({
-              skills.external_dirs = ["${sharedSkills.package}" "${./skills}" "${googleWorkspace}"];
+              skills.external_dirs = ["${sharedSkills.package}" "${./skills}" "${googleWorkspace}"] ++ taktSkill;
               # Unsigned only because the listener is loopback; Hermes refuses INSECURE_NO_AUTH otherwise.
               platforms = lib.optionalAttrs gmailLabel {
                 webhook = {
@@ -966,7 +933,6 @@ in
           gog
         ]
         ++ lib.optionals isLinux (lib.optional bubblewrap pkgs.bubblewrap ++ [pkgs.util-linux pkgs.nodejs])
-        ++ lib.optional (coder != null) coderCli
         ++ lib.optionals hostCfg.desktop [
           # Upstream's desktop runs its own 0.0.0 build, whose plugin version gate skips bubblewrap: no terminal backend, no file tools.
           # The profile path, not the store path: Desktop outlives switches and respawns the gateway, and a
@@ -989,8 +955,7 @@ in
             (lib.nameValuePair "${home}/plugins/kanban-transcripts" {source = kanbanTranscripts;})
             # Upstream's adapter, version-matched to the binary; see the deny twins in profileConfig.
             (lib.nameValuePair "${home}/plugins/rtk-rewrite" {source = "${pkgs.rtk.src}/hooks/hermes/rtk-rewrite";})
-          ]
-          ++ lib.optional (coder != null) (lib.nameValuePair "${home}/plugins/coder" {source = coderPlugin;}))
+          ])
         ([".hermes"] ++ map (name: ".hermes/profiles/${name}") (builtins.attrNames profiles)))
         // lib.listToAttrs (map (name: lib.nameValuePair "${homeOf name}/plugins/hwiki" {source = inputs.hermes-plugin-hwiki;}) wikiProfiles)
         // lib.mapAttrs' (name: image: lib.nameValuePair "${homeOf name}/assets/avatar.png" {source = ./assets/${image};}) ({
@@ -1148,24 +1113,6 @@ in
         };
       };
     }
-    (lib.mkIf (coder != null) {
-      systemd.user.services.coder-prune = {
-        Unit.Description = "Delete idle Coder workspaces unused for 14 days that hold no unsaved work";
-        Service = {
-          Type = "oneshot";
-          Environment = ["HERMES_HOME=${root}" "PATH=${lib.makeBinPath [coderCli pkgs.coreutils hermes]}"];
-          ExecStart = "${package.hermesVenv}/bin/python ${coderPlugin}/coder.py prune";
-        };
-      };
-      systemd.user.timers.coder-prune = {
-        Unit.Description = "Prune idle Coder workspaces daily";
-        Timer = {
-          OnCalendar = "daily";
-          Persistent = true;
-        };
-        Install.WantedBy = ["timers.target"];
-      };
-    })
     (lib.optionalAttrs (options ? herdr) {
       herdr.programs.hermes = {
         name = "Hermes";

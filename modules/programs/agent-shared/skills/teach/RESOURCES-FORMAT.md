@@ -1,6 +1,6 @@
 # RESOURCES.md Format
 
-`<workspace>/teach/<topic>/RESOURCES.md` is the curated set of trusted sources for this topic, where `<workspace>` is the resolved absolute `.dev-skills/` workspace. Knowledge for explainers should be drawn from here, not from parametric guesses. Wisdom comes from the communities listed here.
+`<workspace>/teach/<topic>/RESOURCES.md` is the curated set of trusted sources for this topic, where `<workspace>` is the resolved absolute `.dev-artifacts/` workspace. Knowledge for explainers should be drawn from here, not from parametric guesses. Wisdom comes from the communities listed here.
 
 ## Structure
 

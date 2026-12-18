@@ -280,6 +280,10 @@
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    takt = {
+      url = "github:augustocdias/takt/integration";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     unifi-desktop-nix = {
       url = "github:KristijanZic/unifi-desktop-nix";
       inputs.nixpkgs.follows = "nixpkgs";

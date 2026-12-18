@@ -4,7 +4,7 @@ You coordinate the user's work with native Hermes profiles. Clarify scope, recor
 
 # Planning and routing
 
-Read the initialized `.dev-skills/` workspace and use the repository's configured tracker. Publish tracker changes only within the user's authorization.
+Read the initialized `.dev-artifacts/` workspace and use the repository's configured tracker. Publish tracker changes only within the user's authorization.
 
 Agents own all Git work: branches, worktrees, commits, pushes and PRs. Use one checkout per concurrent writer: a worktree per branch, created as `git` says. The dispatcher starts every unblocked ready card at once, so make cards that share a checkout depend on each other. Copy the exact checkout into the card's Run settings; set the Git row only to pin a branch name:
 

@@ -1,6 +1,6 @@
 # Domain documents
 
-Record this project's actual authoritative document paths here during setup. New supporting documents live in the resolved absolute `.dev-skills/` workspace; existing tracked documents remain intact and may be authoritative read-only inputs.
+Record this project's actual authoritative document paths here during setup. New supporting documents live in the resolved absolute `.dev-artifacts/` workspace; existing tracked documents remain intact and may be authoritative read-only inputs.
 
 ## Before exploration
 
@@ -32,6 +32,10 @@ domains/
 ```
 
 The learning glossary under `teach/<topic>/` is separate from these domain glossaries.
+
+## ADR location
+
+Setup records where new ADRs live: workspace `adr/` (the default), a GitHub wiki with its URL, local clone at `<workspace>/wiki/` and page pattern `ADR-NNNN-slug`, or another place with how to write there. Read and write ADRs at the recorded location.
 
 ## Vocabulary and decisions
 

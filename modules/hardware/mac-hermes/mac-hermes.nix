@@ -4,6 +4,7 @@
       disko
       server-base
       podman
+      takt-coordinator
     ];
 
     nixos = {

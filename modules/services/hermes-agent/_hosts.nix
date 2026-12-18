@@ -45,8 +45,7 @@ in rec {
     wrapperDirs = ["${runtimeDir}/podman"];
   };
   # The laptop's Hermes plus Livia's profiles on the Intel Mac mini, run locally by the unprivileged hermes user,
-  # without the bubblewrap sandbox or the work MCPs. Programmer, QA and reviewer run their terminals in Coder
-  # workspaces on the M4 macmini.
+  # without the bubblewrap sandbox or the work MCPs. Heavy commands run as takt jobs on the M4 macmini.
   mac-hermes = let
     runtimeDir = "/run/user/1001";
     podman = "unix://${runtimeDir}/podman/podman.sock";
@@ -58,6 +57,8 @@ in rec {
       wrapperDirs = ["${runtimeDir}/podman"];
       terminal = "local";
       executionSoul = ./souls/_server.md;
+      # Takt's own skill, from the takt this host runs, beside the soul's takt paragraph.
+      taktSkill = true;
       plugins = lib.remove "bubblewrap" laptop.plugins;
       workMcp = false;
       # No Claude subscription: every mac-hermes model runs on the M4's Ollama (_models.nix).
@@ -85,11 +86,6 @@ in rec {
         assist = "https://ha.bordias.de/api/mcp/assist";
         # The webhook id comes from the sops ha_webhook_id through home-automator's .env.
         admin = "https://ha.bordias.de/api/webhook/\${HA_WEBHOOK_ID}";
-      };
-      coder = {
-        url = "http://macmini.home:3000";
-        profiles = ["programmer" "qa" "reviewer"];
-        executionSoul = ./souls/_coder.md;
       };
     };
 }

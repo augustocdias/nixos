@@ -12,7 +12,7 @@ These are local adapted copies, not a flake input. Updates are deliberate copy-a
 - `blast-radius`, `benchmark-checklist`, `sharpen`: upstream text with Cursor, playbook and `arena` references removed. `benchmark-checklist` adds the performance mantras from upstream's perf playbook.
 - `catch-up`: upstream `ketchup`, renamed, without the video, `/bro` and `/visualize` parts.
 - `typescript-best-practices`: upstream skill and `references/patterns.md`, with the two principle skills it cites inlined.
-- `create-verification-skill`, `maintain-verification-skill`, `create-formal-verification-skill`, `maintain-formal-verification-skill`: generated skills go to the project's `.dev-skills/skills/`; Cursor control skills, PR steps and `/statechart` are removed. The formal skill's state chart replaces `/statechart` with TLC's own DOT dump, an `ALIAS` for reader-facing labels and an agent-written Mermaid conversion.
+- `create-verification-skill`, `maintain-verification-skill`, `create-formal-verification-skill`, `maintain-formal-verification-skill`: generated skills go to the project's `.dev-artifacts/skills/`; Cursor control skills, PR steps and `/statechart` are removed. The formal skill's state chart replaces `/statechart` with TLC's own DOT dump, an `ALIAS` for reader-facing labels and an agent-written Mermaid conversion.
 
 ## Ideas folded into existing skills
 
